@@ -1,0 +1,19 @@
+{
+  "name": "potfolio",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": "^18.17.1 || ^20.3.0 || >=22.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.18.2",
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  }
+}
