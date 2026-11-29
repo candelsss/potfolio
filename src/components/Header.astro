@@ -1,4 +1,5 @@
 ---
+const currentPath = Astro.url.pathname;
 ---
 
 <header class="site-header">
@@ -27,8 +28,8 @@
 
 	<div class="header-right">
 		<nav class="header-nav">
-			<a href="#portfolio" data-i18n="portfolio">PORTFOLIO</a>
-			<a href="#contacto" data-i18n="contact">CONTACTO</a>
+			<a href="/portfolio" data-i18n="portfolio" class:list={["nav-link", { "is-active": currentPath === "/portfolio" }]}>PORTFOLIO</a>
+			<a href="/contacto" data-i18n="contact" class:list={["nav-link", { "is-active": currentPath === "/contacto" }]}>CONTACTO</a>
 		</nav>
 		<button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
 			<span class="theme-toggle-thumb"></span>
@@ -37,8 +38,8 @@
 
 	<div class="mobile-menu" id="mobileMenu" hidden>
 		<nav class="mobile-menu-nav">
-			<a href="#portfolio" data-i18n="portfolio">PORTFOLIO</a>
-			<a href="#contacto" data-i18n="contact">CONTACTO</a>
+			<a href="/portfolio" data-i18n="portfolio" class:list={["nav-link", { "is-active": currentPath === "/portfolio" }]}>PORTFOLIO</a>
+			<a href="/contacto" data-i18n="contact" class:list={["nav-link", { "is-active": currentPath === "/contacto" }]}>CONTACTO</a>
 		</nav>
 		<button type="button" class="lang-toggle" id="langToggleMobile" aria-label="Switch language">
 			<span>LANG</span>
@@ -123,6 +124,22 @@
 	.header-nav a:hover,
 	.mobile-menu-nav a:hover {
 		text-decoration: underline;
+	}
+
+	.nav-link.is-active {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.nav-link.is-active::before,
+	.nav-link.is-active::after {
+		content: "";
+		width: 4px;
+		height: 4px;
+		border-radius: 50%;
+		background: currentColor;
+		flex-shrink: 0;
 	}
 
 	.theme-toggle {
@@ -214,6 +231,7 @@
 </style>
 
 <script>
+	document.addEventListener("astro:page-load", () => {
 	const dayLabels = {
 		es: ["DOM", "LUN", "MAR", "MIE", "JUE", "VIE", "SAB"],
 		en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
@@ -229,6 +247,8 @@
 			"tag-espacio": "web corporativa",
 			"tag-mesita": "web corporativa",
 			"tag-mode": "portfolio",
+			"page-home": "Cande.",
+			"page-contact": "Contacto",
 		},
 		en: {
 			portfolio: "PORTFOLIO",
@@ -239,6 +259,8 @@
 			"tag-espacio": "corporate website",
 			"tag-mesita": "corporate website",
 			"tag-mode": "portfolio",
+			"page-home": "Cande.",
+			"page-contact": "Contact",
 		},
 	};
 
@@ -322,5 +344,7 @@
 
 	applyLang();
 	updateClock();
-	setInterval(updateClock, 1000);
+	clearInterval((window as any).__headerClockInterval);
+	(window as any).__headerClockInterval = setInterval(updateClock, 1000);
+	});
 </script>

@@ -1,0 +1,311 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import { ClientRouter } from "astro:transitions";
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Astro</title>
+		<script is:inline>
+			function applyStoredTheme() {
+				const theme = localStorage.getItem("theme");
+				if (theme) document.documentElement.setAttribute("data-theme", theme);
+			}
+			applyStoredTheme();
+			document.addEventListener("astro:after-swap", applyStoredTheme);
+		</script>
+		<ClientRouter />
+	</head>
+	<body>
+		<div class="hero">
+			<Header />
+
+			<section class="projects" id="portfolio">
+				<div class="project-row">
+					<a class="project-item" href="/portfolio/visera">
+						<span class="project-number" transition:name="number-visera">01</span>
+						<h2 class="project-title fit-text" transition:name="title-visera">Visera.</h2>
+						<span class="project-tag"><span class="project-tag-dot"></span><span data-i18n="tag-visera">estudio creativo</span></span>
+					</a>
+					<a class="project-item" href="/portfolio/literal">
+						<span class="project-number" transition:name="number-literal">02</span>
+						<h2 class="project-title fit-text is-regular" transition:name="title-literal">Literal</h2>
+						<span class="project-tag"><span class="project-tag-dot"></span><span data-i18n="tag-literal">marca creativa</span></span>
+					</a>
+				</div>
+
+				<a class="project-row project-row--linked" href="/portfolio/espacio-akaal">
+					<div class="project-item">
+						<span class="project-number" transition:name="number-espacio-akaal">03</span>
+						<h2 class="project-title fit-text is-regular" transition:name="title-espacio-akaal">Espacio</h2>
+					</div>
+					<div class="project-item">
+						<span class="project-number" />
+						<h2 class="project-title fit-text">AKAAL</h2>
+					</div>
+					<span class="project-tag"><span class="project-tag-dot"></span><span data-i18n="tag-espacio">web corporativa</span></span>
+				</a>
+			</section>
+		</div>
+
+		<section class="projects projects--more">
+			<a class="project-item" href="/portfolio/la-mesita">
+				<span class="project-number" transition:name="number-la-mesita">04</span>
+				<h2 class="project-title fit-text" transition:name="title-la-mesita">La <span class="is-regular">Mesita</span></h2>
+				<span class="project-tag"><span class="project-tag-dot"></span><span data-i18n="tag-mesita">web corporativa</span></span>
+			</a>
+
+			<a class="project-item" href="/portfolio/mode-studio">
+				<span class="project-number" transition:name="number-mode-studio">05</span>
+				<h2 class="project-title fit-text" transition:name="title-mode-studio"><span class="is-regular">MODE</span> studio</h2>
+				<span class="project-tag"><span class="project-tag-dot"></span><span data-i18n="tag-mode">portfolio</span></span>
+			</a>
+		</section>
+	</body>
+</html>
+
+<style>
+	.hero {
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.projects {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		padding: 1rem;
+		font-family: var(--text-primary);
+		font-weight: 700;
+		color: var(--txt);
+		background: var(--bg);
+	}
+
+	.hero .projects {
+		margin-top: auto;
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+
+	.projects--more {
+		padding-top: 16px;
+	}
+
+	.project-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: baseline;
+		column-gap: 24px;
+	}
+
+	.project-row--linked {
+		position: relative;
+		color: inherit;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.project-row--linked:hover .project-tag {
+		opacity: 1;
+	}
+
+	.project-item {
+		position: relative;
+		display: flex;
+		align-items: baseline;
+		gap: 16px;
+		min-width: 0;
+		color: inherit;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.project-tag {
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 6px;
+		border-radius: 8px;
+		background: #e2e2e2;
+		color: #1e1e1e;
+		font-family: var(--text-secondary);
+		font-size: 0.75rem;
+		font-weight: 400;
+		letter-spacing: 0.02em;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.15s ease;
+		z-index: 5;
+	}
+
+	.project-tag-dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: #1e1e1e;
+		flex-shrink: 0;
+	}
+
+	.project-item:hover .project-tag {
+		opacity: 1;
+	}
+
+	.project-title {
+		margin: 0;
+		line-height: 0.95;
+		font-size: clamp(1.75rem, 7vw, 4rem);
+	}
+
+	.is-regular {
+		font-weight: 400;
+	}
+
+	.fit-text {
+		flex: 1 1 0%;
+		min-width: 0;
+		white-space: nowrap;
+	}
+
+	.project-number {
+		font-family: var(--text-secondary);
+		font-weight: 400;
+		font-size: 1rem;
+		letter-spacing: 0.02em;
+		flex-shrink: 0;
+		min-width: 3ch;
+	}
+
+	@media (max-width: 900px) {
+		body {
+			display: flex;
+			flex-direction: column;
+			min-height: 100dvh;
+		}
+
+		.hero {
+			display: contents;
+		}
+
+		.hero .projects {
+			padding-top: 24px;
+		}
+	}
+
+	@media (max-width: 767px) {
+		.project-row {
+			grid-template-columns: 1fr;
+			row-gap: 0;
+		}
+	}
+</style>
+
+<script>
+	const REFERENCE_SIZE = 1000;
+
+	const NUMBER_RATIO = 0.3;
+
+	function fitTextToWidth() {
+		document.querySelectorAll<HTMLElement>(".project-item").forEach((item) => {
+			const title = item.querySelector<HTMLElement>(".fit-text");
+			if (!title) return;
+			const number = item.querySelector<HTMLElement>(".project-number");
+
+			const containerWidth = item.clientWidth;
+			if (!containerWidth) return;
+
+			title.style.fontSize = `${REFERENCE_SIZE}px`;
+			const titleNatural = title.scrollWidth;
+			if (!titleNatural) return;
+
+			let numberNatural = 0;
+			if (number) {
+				number.style.fontSize = `${REFERENCE_SIZE}px`;
+				numberNatural = number.scrollWidth;
+			}
+
+			const gap = Number.parseFloat(getComputedStyle(item).columnGap) || 16;
+			const denom = titleNatural + NUMBER_RATIO * numberNatural;
+			if (!denom) return;
+			const finalSize = (REFERENCE_SIZE * Math.max(0, containerWidth - gap)) / denom;
+
+			title.style.fontSize = `${finalSize}px`;
+			if (number) number.style.fontSize = `${finalSize * NUMBER_RATIO}px`;
+		});
+
+		// Keep every number the same size, using the paired (2-column) rows as
+		// the reference, instead of letting full-width rows scale it up.
+		const referenceNumber = document.querySelector<HTMLElement>(".hero .project-number");
+		const referenceSize = referenceNumber ? Number.parseFloat(referenceNumber.style.fontSize || "0") : 0;
+		if (referenceSize) {
+			document.querySelectorAll<HTMLElement>(".project-number").forEach((number) => {
+				number.style.fontSize = `${referenceSize}px`;
+			});
+		}
+	}
+
+	function clampToViewportHeight() {
+		const isCompact = window.matchMedia("(max-width: 900px)").matches;
+		if (!isCompact) return;
+		const scrollHeight = document.documentElement.scrollHeight;
+		const viewportHeight = document.documentElement.clientHeight;
+		if (scrollHeight <= viewportHeight) return;
+		const scale = (viewportHeight / scrollHeight) * 0.98;
+		document.querySelectorAll<HTMLElement>(".fit-text").forEach((el) => {
+			const current = Number.parseFloat(el.style.fontSize || "0");
+			if (!current) return;
+			el.style.fontSize = `${current * scale}px`;
+			const number = el.parentElement?.querySelector<HTMLElement>(".project-number");
+			if (number) {
+				const numberCurrent = Number.parseFloat(number.style.fontSize || "0");
+				if (numberCurrent) number.style.fontSize = `${numberCurrent * scale}px`;
+			}
+		});
+	}
+
+	function applyLayout() {
+		fitTextToWidth();
+		clampToViewportHeight();
+	}
+
+	// Run as early as possible on a soft navigation (before the view transition
+	// starts animating), so morphing/appearing elements never get captured at
+	// the wrong (CSS fallback) size.
+	document.addEventListener("astro:after-swap", applyLayout);
+
+	document.addEventListener("astro:page-load", () => {
+	if (document.fonts?.ready) {
+		document.fonts.ready.then(applyLayout);
+	} else {
+		applyLayout();
+	}
+
+	let resizeTimer: ReturnType<typeof setTimeout>;
+	window.addEventListener("resize", () => {
+		clearTimeout(resizeTimer);
+		resizeTimer = setTimeout(applyLayout, 150);
+	});
+
+	const TAG_OFFSET = 16;
+
+	document.querySelectorAll<HTMLElement>(".project-item, .project-row--linked").forEach((host) => {
+		const tag = host.querySelector<HTMLElement>(":scope > .project-tag");
+		if (!tag) return;
+		host.addEventListener("mousemove", (event) => {
+			const rect = host.getBoundingClientRect();
+			tag.style.left = `${event.clientX - rect.left + TAG_OFFSET}px`;
+			tag.style.top = `${event.clientY - rect.top + TAG_OFFSET}px`;
+		});
+	});
+	});
+</script>

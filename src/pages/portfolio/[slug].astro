@@ -1,0 +1,236 @@
+---
+import "../../styles/global.css";
+import Header from "../../components/Header.astro";
+import { projects } from "../../data/projects";
+import { ClientRouter } from "astro:transitions";
+
+export function getStaticPaths() {
+	return projects.map((project) => ({
+		params: { slug: project.slug },
+		props: { project },
+	}));
+}
+
+const { project } = Astro.props;
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{project.title}</title>
+		<script is:inline>
+			function applyStoredTheme() {
+				const theme = localStorage.getItem("theme");
+				if (theme) document.documentElement.setAttribute("data-theme", theme);
+			}
+			applyStoredTheme();
+			document.addEventListener("astro:after-swap", applyStoredTheme);
+		</script>
+		<ClientRouter />
+	</head>
+	<body>
+		<Header />
+
+		<div class="detail">
+			<p class="breadcrumb"><a href="/portfolio" data-i18n="portfolio">portfolio</a></p>
+			<p class="description">{project.description}</p>
+
+			<div class="detail-stage">
+				<div class="detail-shadow" id="detailShadow"></div>
+				<h1 class="detail-title" id="detailTitle">
+					<span class="detail-number" transition:name={`number-${project.slug}`}>{project.number}</span>
+					<span class="detail-word" transition:name={`title-${project.slug}`}>{project.title}</span>
+				</h1>
+			</div>
+		</div>
+	</body>
+</html>
+
+<style>
+	body {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+	}
+
+	.detail {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		padding: 1rem
+	}
+
+	.breadcrumb {
+	
+		font-family: var(--text-secondary);
+		font-size: 0.95rem;
+		text-transform: lowercase;
+	}
+
+	.breadcrumb a {
+		color: var(--txt);
+		text-decoration: none;
+	}
+
+	.breadcrumb a:hover {
+		text-decoration: underline;
+	}
+
+	.description {
+		margin: 0;
+		max-width: 70ch;
+		font-family: var(--text-secondary);
+		font-weight: 400;
+		font-size: clamp(1rem, 1.6vw, 1.5rem);
+		line-height: 1;
+		text-transform: uppercase;
+		color: var(--txt);
+	}
+
+	.detail-stage {
+		flex: 1;
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		touch-action: none;
+	}
+
+	.detail-title {
+		display: flex;
+		align-items: baseline;
+		gap: 24px;
+		margin: 0;
+		font-family: var(--text-primary);
+		font-weight: 700;
+		font-size: clamp(3rem, 10vw, 8rem);
+		color: var(--txt);
+		cursor: grab;
+		user-select: none;
+		will-change: transform;
+		transition: transform 0.15s ease-out;
+	}
+
+	.detail-title:active {
+		cursor: grabbing;
+	}
+
+	.detail-number {
+		font-family: var(--text-secondary);
+		font-weight: 400;
+		font-size: 0.3em;
+	}
+
+	.detail-shadow {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: min(65vw, 560px);
+		height: 42px;
+		margin-top: clamp(2.5rem, 7vw, 5.5rem);
+		background: radial-gradient(ellipse at center, var(--txt) 0%, transparent 72%);
+		filter: blur(8px);
+		transform: translate(-50%, -50%);
+		pointer-events: none;
+		transition: transform 0.15s ease-out, opacity 0.15s ease-out;
+	}
+
+	@media (max-width: 767px) {
+		.description {
+			font-size: 1rem;
+		}
+	}
+</style>
+
+<script>
+document.addEventListener("astro:page-load", () => {
+	const area = document.querySelector<HTMLElement>(".detail");
+	const stage = document.querySelector<HTMLElement>(".detail-stage");
+	const title = document.getElementById("detailTitle");
+	const shadow = document.getElementById("detailShadow");
+
+	if (area && stage && title && shadow) {
+		const MAX_TILT = 32;
+		const MAX_SHIFT = 60;
+		const MAX_SHADOW_SHIFT = 70;
+		let dragging = false;
+		let dragStart = { x: 0, y: 0 };
+		let offset = { x: 0, y: 0 };
+		let dragOffsetStart = { x: 0, y: 0 };
+
+		function render(rotateX: number, rotateY: number, shiftX: number, shiftY: number, shadowExtraX: number, stretch: number, fade: number) {
+			const tx = offset.x + shiftX;
+			const ty = offset.y + shiftY;
+			title.style.transform = `translate(${tx}px, ${ty}px) perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+			const shadowX = offset.x + shadowExtraX;
+			const shadowY = offset.y + shiftY * 0.6;
+			shadow.style.transform = `translate(calc(-50% + ${shadowX}px), calc(-50% + ${shadowY}px)) scaleX(${stretch})`;
+			shadow.style.opacity = `${fade}`;
+		}
+
+		function handleMove(event: PointerEvent) {
+			const rect = stage.getBoundingClientRect();
+			const centerX = rect.left + rect.width / 2;
+			const centerY = rect.top + rect.height / 2;
+			const dx = Math.max(-1, Math.min(1, (event.clientX - centerX) / (rect.width / 2)));
+			const dy = Math.max(-1, Math.min(1, (event.clientY - centerY) / (rect.height / 2)));
+			const stretch = 1 + Math.abs(dx) * 0.5;
+			const fade = Math.max(0.2, 0.5 - Math.abs(dx) * 0.2 - Math.abs(dy) * 0.15);
+
+			if (dragging) {
+				title.style.transition = "none";
+				shadow.style.transition = "none";
+				offset.x = dragOffsetStart.x + (event.clientX - dragStart.x);
+				offset.y = dragOffsetStart.y + (event.clientY - dragStart.y);
+				render(-dy * MAX_TILT, dx * MAX_TILT, 0, 0, 0, stretch, fade);
+			} else {
+				title.style.transition = "transform 0.15s ease-out";
+				shadow.style.transition = "transform 0.15s ease-out, opacity 0.15s ease-out";
+				render(-dy * MAX_TILT, dx * MAX_TILT, dx * MAX_SHIFT, dy * MAX_SHIFT, -dx * MAX_SHADOW_SHIFT, stretch, fade);
+			}
+		}
+
+		function settle() {
+			title.style.transition = "transform 0.4s ease";
+			shadow.style.transition = "transform 0.4s ease, opacity 0.4s ease";
+			render(0, 0, 0, 0, 0, 1, 0.5);
+		}
+
+		function endDrag() {
+			if (!dragging) return;
+			dragging = false;
+			settle();
+		}
+
+		area.addEventListener("pointermove", handleMove);
+
+		area.addEventListener("pointerleave", () => {
+			if (!dragging) settle();
+		});
+
+		title.addEventListener("pointerdown", (event) => {
+			dragging = true;
+			dragStart = { x: event.clientX, y: event.clientY };
+			dragOffsetStart = { ...offset };
+			title.setPointerCapture(event.pointerId);
+		});
+
+		title.addEventListener("pointerup", endDrag);
+		title.addEventListener("pointercancel", endDrag);
+
+		document.addEventListener("astro:before-swap", () => {
+			dragging = false;
+			offset = { x: 0, y: 0 };
+			title.style.transition = "none";
+			shadow.style.transition = "none";
+			render(0, 0, 0, 0, 0, 1, 0.5);
+		});
+	}
+});
+</script>
