@@ -25,22 +25,25 @@ import Header from "../components/Header.astro";
 					<div class="project-item">
 						<span class="project-number">01</span>
 						<h2 class="project-title fit-text">Visera.</h2>
+						<span class="project-tag"><span class="project-tag-dot"></span><span data-i18n="tag-visera">estudio creativo</span></span>
 					</div>
 					<div class="project-item">
 						<span class="project-number">02</span>
-						<h2 class="project-title fit-text">Literal</h2>
+						<h2 class="project-title fit-text is-regular">Literal</h2>
+						<span class="project-tag"><span class="project-tag-dot"></span><span data-i18n="tag-literal">marca creativa</span></span>
 					</div>
 				</div>
 
-				<div class="project-row">
+				<div class="project-row project-row--linked">
 					<div class="project-item">
 						<span class="project-number">03</span>
-						<h2 class="project-title fit-text">Espacio</h2>
+						<h2 class="project-title fit-text is-regular">Espacio</h2>
 					</div>
 					<div class="project-item">
 						<span class="project-number" />
 						<h2 class="project-title fit-text">AKAAL</h2>
 					</div>
+					<span class="project-tag"><span class="project-tag-dot"></span><span data-i18n="tag-espacio">web corporativa</span></span>
 				</div>
 			</section>
 		</div>
@@ -48,12 +51,14 @@ import Header from "../components/Header.astro";
 		<section class="projects projects--more">
 			<div class="project-item">
 				<span class="project-number">04</span>
-				<h2 class="project-title fit-text">La Mesita</h2>
+				<h2 class="project-title fit-text">La <span class="is-regular">Mesita</span></h2>
+				<span class="project-tag"><span class="project-tag-dot"></span><span data-i18n="tag-mesita">web corporativa</span></span>
 			</div>
 
 			<div class="project-item">
 				<span class="project-number">05</span>
-				<h2 class="project-title fit-text">MODE studio</h2>
+				<h2 class="project-title fit-text"><span class="is-regular">MODE</span> studio</h2>
+				<span class="project-tag"><span class="project-tag-dot"></span><span data-i18n="tag-mode">portfolio</span></span>
 			</div>
 		</section>
 	</body>
@@ -93,17 +98,66 @@ import Header from "../components/Header.astro";
 		column-gap: 24px;
 	}
 
+	.project-row--linked {
+		position: relative;
+		cursor: pointer;
+	}
+
+	.project-row--linked:hover .project-tag {
+		opacity: 1;
+	}
+
 	.project-item {
+		position: relative;
 		display: flex;
 		align-items: flex-start;
 		gap: 16px;
 		min-width: 0;
+		cursor: pointer;
+	}
+
+	.project-tag {
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 6px;
+		border-radius: 8px;
+		background: #e2e2e2;
+		color: #1e1e1e;
+		font-family: var(--text-secondary);
+		font-size: 0.75rem;
+		font-weight: 400;
+		letter-spacing: 0.02em;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.15s ease;
+		z-index: 5;
+	}
+
+	.project-tag-dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: #1e1e1e;
+		flex-shrink: 0;
+	}
+
+	.project-item:hover .project-tag {
+		opacity: 1;
 	}
 
 	.project-title {
 		margin: 0;
 		line-height: 0.95;
 		font-size: clamp(1.75rem, 7vw, 4rem);
+	}
+
+	.is-regular {
+		font-weight: 400;
 	}
 
 	.fit-text {
@@ -188,5 +242,17 @@ import Header from "../components/Header.astro";
 	window.addEventListener("resize", () => {
 		clearTimeout(resizeTimer);
 		resizeTimer = setTimeout(applyLayout, 150);
+	});
+
+	const TAG_OFFSET = 16;
+
+	document.querySelectorAll<HTMLElement>(".project-item, .project-row--linked").forEach((host) => {
+		const tag = host.querySelector<HTMLElement>(":scope > .project-tag");
+		if (!tag) return;
+		host.addEventListener("mousemove", (event) => {
+			const rect = host.getBoundingClientRect();
+			tag.style.left = `${event.clientX - rect.left + TAG_OFFSET}px`;
+			tag.style.top = `${event.clientY - rect.top + TAG_OFFSET}px`;
+		});
 	});
 </script>
