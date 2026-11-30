@@ -266,7 +266,7 @@ document.addEventListener("astro:page-load", () => {
 	if (descriptionParagraphs.length && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
 		window.setTimeout(() => {
 			descriptionParagraphs.forEach((paragraph) => splitFlapReveal(paragraph));
-		}, 300);
+		}, 2000);
 	}
 
 	document.addEventListener("i18n:changed", () => {
