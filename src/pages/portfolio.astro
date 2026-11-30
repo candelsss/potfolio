@@ -209,37 +209,9 @@ import { ClientRouter } from "astro:transitions";
 		}
 	}
 
-	@media (prefers-reduced-motion: no-preference) {
-		.content-enter {
-			animation: content-enter-in 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
-		}
-
-		.projects--more.content-enter {
-			animation-delay: 80ms;
-		}
-
-		@keyframes content-enter-in {
-			from {
-				opacity: 0;
-				transform: translateY(28px);
-			}
-			to {
-				opacity: 1;
-				transform: translateY(0);
-			}
-		}
-	}
 </style>
 
 <script>
-	// Only play a plain entrance animation when arriving at this page outside
-	// the view-transition flow (e.g. from /, or a hard reload) —
-	// the detail-page morph already has its own root choreography.
-	if (!document.documentElement.hasAttribute("data-astro-transition")) {
-		document.querySelector(".hero")?.classList.add("content-enter");
-		document.querySelector(".projects--more")?.classList.add("content-enter");
-	}
-
 	const REFERENCE_SIZE = 1000;
 
 	const NUMBER_RATIO = 0.3;

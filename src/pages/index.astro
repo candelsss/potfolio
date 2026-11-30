@@ -4,18 +4,18 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout title="Cande">
 	<div class="home">
-		<h1 class="home-title" data-i18n="page-home">Cande.</h1>
-		<p class="home-subtitle" data-i18n="home-subtitle">de visera estudio</p>
+		<h1 class="home-title" data-i18n="page-home">Candels.</h1>
+		<p class="home-subtitle" data-i18n="home-subtitle">la web de las webs</p>
 
 		<div class="home-skills">
 			<div class="skills-col">
-				<span data-i18n="skill-design-code">Diseño y código</span>
-				<span data-i18n="skill-frontend">Front-end</span>
-				<span data-i18n="skill-web-dev">Desarrollo web</span>
-			</div>
-			<div class="skills-col skills-col--right">
 				<span data-i18n="skill-ux-ui">UX/UI</span>
 				<span data-i18n="skill-prototyping">Prototipado</span>
+			</div>
+			<div class="skills-col">
+				<span data-i18n="skill-frontend">Front-end</span>
+				<span data-i18n="skill-web-dev">Desarrollo web</span>
+				<span data-i18n="skill-design-code">Diseño y código</span>
 			</div>
 		</div>
 	</div>
@@ -47,10 +47,9 @@ import Layout from "../layouts/Layout.astro";
 	}
 
 	.home-skills {
+		position: relative;
 		align-self: stretch;
 		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
 		margin-top: clamp(1rem, 4vw, 2.5rem);
 		font-family: var(--text-secondary);
 		font-weight: 400;
@@ -63,7 +62,7 @@ import Layout from "../layouts/Layout.astro";
 	.skills-col {
 		display: flex;
 		flex-direction: column;
-		gap: 0.35em;
+		gap: 0.15em;
 	}
 
 	.skills-col:first-child {
@@ -73,8 +72,11 @@ import Layout from "../layouts/Layout.astro";
 		margin-left: clamp(0.2rem, 0.6vw, 0.55rem);
 	}
 
-	.skills-col--right {
-		text-align: right;
+	.skills-col:last-child {
+		position: absolute;
+		top: 0;
+		left: 50%;
+		transform: translateX(-50%);
 	}
 
 	@media (max-width: 600px) {
@@ -84,8 +86,84 @@ import Layout from "../layouts/Layout.astro";
 			gap: 1em;
 		}
 
-		.skills-col--right {
-			text-align: left;
+		.skills-col:last-child {
+			position: static;
+			transform: none;
+		}
+	}
+
+	.flap-char {
+		display: inline-block;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.home-skills span {
+			opacity: 0;
 		}
 	}
 </style>
+
+<script>
+	const SCRAMBLE_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+	const SCRAMBLE_DIGITS = "0123456789";
+	const SCRAMBLE_STEP_MS = 55;
+	const SCRAMBLE_STEPS = 7;
+	const SCRAMBLE_DESIRED_STAGGER_MS = 22;
+	const SCRAMBLE_STAGGER_BUDGET_MS = 1100;
+
+	function randomCharLike(ch: string) {
+		if (/[0-9]/.test(ch)) return SCRAMBLE_DIGITS[Math.floor(Math.random() * SCRAMBLE_DIGITS.length)];
+		if (/[a-z]/.test(ch)) return SCRAMBLE_LETTERS[Math.floor(Math.random() * SCRAMBLE_LETTERS.length)].toLowerCase();
+		if (/[A-Z]/.test(ch)) return SCRAMBLE_LETTERS[Math.floor(Math.random() * SCRAMBLE_LETTERS.length)];
+		return ch;
+	}
+
+	function splitFlapReveal(el: HTMLElement) {
+		const chars = Array.from(el.textContent ?? "");
+		el.textContent = "";
+		el.style.opacity = "1";
+		const stagger = Math.min(SCRAMBLE_DESIRED_STAGGER_MS, SCRAMBLE_STAGGER_BUDGET_MS / Math.max(chars.length, 1));
+		let lastFinish = 0;
+
+		chars.forEach((finalChar, index) => {
+			if (finalChar === " ") {
+				el.appendChild(document.createTextNode(" "));
+				return;
+			}
+
+			const span = document.createElement("span");
+			span.className = "flap-char";
+			span.textContent = finalChar;
+			el.appendChild(span);
+
+			const isScramblable = /[a-zA-Z0-9]/.test(finalChar);
+			if (!isScramblable) return;
+
+			const startDelay = index * stagger;
+			const finishTime = startDelay + SCRAMBLE_STEPS * SCRAMBLE_STEP_MS;
+			if (finishTime > lastFinish) lastFinish = finishTime;
+
+			window.setTimeout(() => {
+				let step = 0;
+				const timer = window.setInterval(() => {
+					span.textContent = randomCharLike(finalChar);
+					step += 1;
+					if (step >= SCRAMBLE_STEPS) {
+						window.clearInterval(timer);
+						span.textContent = finalChar;
+					}
+				}, SCRAMBLE_STEP_MS);
+			}, startDelay);
+		});
+
+		return lastFinish;
+	}
+
+	function revealSkills() {
+		if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+		document.querySelectorAll<HTMLElement>(".home-skills span").forEach((span) => splitFlapReveal(span));
+	}
+
+	window.setTimeout(revealSkills, 1500);
+	document.addEventListener("i18n:changed", revealSkills);
+</script>

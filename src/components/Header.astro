@@ -232,8 +232,8 @@
 			"tag-espacio": "web corporativa",
 			"tag-mesita": "web corporativa",
 			"tag-mode": "portfolio",
-			"page-home": "Cande.",
-			"home-subtitle": "de visera estudio",
+			"page-home": "Candels.",
+			"home-subtitle": "la web de las webs",
 			"skill-design-code": "Diseño y código",
 			"skill-frontend": "Front-end",
 			"skill-web-dev": "Desarrollo web",
@@ -268,8 +268,8 @@
 			"tag-espacio": "corporate website",
 			"tag-mesita": "corporate website",
 			"tag-mode": "portfolio",
-			"page-home": "Cande.",
-			"home-subtitle": "by visera estudio",
+			"page-home": "Candels.",
+			"home-subtitle": "the website of websites",
 			"skill-design-code": "Design & code",
 			"skill-frontend": "Front-end",
 			"skill-web-dev": "Web development",
@@ -299,6 +299,7 @@
 	const LANG_KEY = "lang";
 	const THEME_KEY = "theme";
 
+	const header = document.querySelector(".site-header");
 	const clockDayEl = document.getElementById("clockDay");
 	const clockTimeEl = document.getElementById("clockTime");
 	const langToggles = document.querySelectorAll(".lang-toggle");
@@ -334,45 +335,61 @@
 		updateClock();
 	}
 
-	langToggles.forEach((btn) => {
-		btn.addEventListener("click", () => {
-			lang = lang === "es" ? "en" : "es";
-			localStorage.setItem(LANG_KEY, lang);
-			applyLang();
-		});
-	});
-
 	function applyTheme(theme) {
 		document.documentElement.setAttribute("data-theme", theme);
 	}
-
-	themeToggle?.addEventListener("click", () => {
-		const current =
-			document.documentElement.getAttribute("data-theme") ||
-			(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-		const next = current === "dark" ? "light" : "dark";
-		applyTheme(next);
-		localStorage.setItem(THEME_KEY, next);
-	});
 
 	function closeMobileMenu() {
 		mobileMenu?.setAttribute("hidden", "");
 		menuToggle?.setAttribute("aria-expanded", "false");
 	}
 
-	menuToggle?.addEventListener("click", () => {
-		const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-		if (isOpen) {
-			closeMobileMenu();
-		} else {
-			mobileMenu?.removeAttribute("hidden");
-			menuToggle.setAttribute("aria-expanded", "true");
-		}
-	});
+	// The header persists across client-side navigations (transition:persist),
+	// but this whole function still re-runs on every astro:page-load — only
+	// bind these listeners once per header, or they'd stack up on every nav.
+	if (header && !header.dataset.listenersBound) {
+		header.dataset.listenersBound = "true";
 
-	mobileMenu?.querySelectorAll("a").forEach((link) => {
-		link.addEventListener("click", closeMobileMenu);
-	});
+		langToggles.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				lang = lang === "es" ? "en" : "es";
+				localStorage.setItem(LANG_KEY, lang);
+				applyLang();
+				document.dispatchEvent(new CustomEvent("i18n:changed"));
+				closeMobileMenu();
+			});
+		});
+
+		themeToggle?.addEventListener("click", () => {
+			const current =
+				document.documentElement.getAttribute("data-theme") ||
+				(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			const next = current === "dark" ? "light" : "dark";
+			applyTheme(next);
+			localStorage.setItem(THEME_KEY, next);
+		});
+
+		menuToggle?.addEventListener("click", () => {
+			const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+			if (isOpen) {
+				closeMobileMenu();
+			} else {
+				mobileMenu?.removeAttribute("hidden");
+				menuToggle.setAttribute("aria-expanded", "true");
+			}
+		});
+
+		mobileMenu?.querySelectorAll("a").forEach((link) => {
+			link.addEventListener("click", closeMobileMenu);
+		});
+
+		document.addEventListener("click", (event) => {
+			if (!mobileMenu || mobileMenu.hasAttribute("hidden")) return;
+			const target = event.target as Node;
+			if (mobileMenu.contains(target) || menuToggle?.contains(target)) return;
+			closeMobileMenu();
+		});
+	}
 
 	applyLang();
 	updateClock();

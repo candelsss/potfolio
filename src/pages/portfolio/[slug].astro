@@ -56,7 +56,7 @@ const { project } = Astro.props;
 					{project.year ? <span class="detail-year">· {project.year} ·</span> : <span />}
 					{project.link && (
 						<a class="detail-link" href={project.link} target="_blank" rel="noopener noreferrer">
-							link
+							{new URL(project.link).hostname.replace(/^www\./, "")}
 						</a>
 					)}
 					{project.role ? <span class="detail-role">· {project.role} ·</span> : <span />}
@@ -111,6 +111,16 @@ const { project } = Astro.props;
 
 	.description p + p {
 		margin-top: 0.75em;
+	}
+
+	.flap-char {
+		display: inline-block;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.description p {
+			opacity: 0;
+		}
 	}
 
 	.detail-stage {
@@ -196,11 +206,73 @@ const { project } = Astro.props;
 <script>
 import { navigate } from "astro:transitions/client";
 
+const SCRAMBLE_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const SCRAMBLE_DIGITS = "0123456789";
+const SCRAMBLE_STEP_MS = 55;
+const SCRAMBLE_STEPS = 7;
+const SCRAMBLE_DESIRED_STAGGER_MS = 22;
+const SCRAMBLE_STAGGER_BUDGET_MS = 1100;
+
+function randomCharLike(ch: string) {
+	if (/[0-9]/.test(ch)) return SCRAMBLE_DIGITS[Math.floor(Math.random() * SCRAMBLE_DIGITS.length)];
+	if (/[a-z]/.test(ch)) return SCRAMBLE_LETTERS[Math.floor(Math.random() * SCRAMBLE_LETTERS.length)].toLowerCase();
+	if (/[A-Z]/.test(ch)) return SCRAMBLE_LETTERS[Math.floor(Math.random() * SCRAMBLE_LETTERS.length)];
+	return ch;
+}
+
+function splitFlapReveal(el: HTMLElement) {
+	const chars = Array.from(el.textContent ?? "");
+	el.textContent = "";
+	el.style.opacity = "1";
+	const stagger = Math.min(SCRAMBLE_DESIRED_STAGGER_MS, SCRAMBLE_STAGGER_BUDGET_MS / Math.max(chars.length, 1));
+	let lastFinish = 0;
+
+	chars.forEach((finalChar, index) => {
+		const span = document.createElement("span");
+		span.className = "flap-char";
+		span.textContent = finalChar === " " ? " " : finalChar;
+		el.appendChild(span);
+
+		const isScramblable = /[a-zA-Z0-9]/.test(finalChar);
+		if (!isScramblable) return;
+
+		const startDelay = index * stagger;
+		const finishTime = startDelay + SCRAMBLE_STEPS * SCRAMBLE_STEP_MS;
+		if (finishTime > lastFinish) lastFinish = finishTime;
+
+		window.setTimeout(() => {
+			let step = 0;
+			const timer = window.setInterval(() => {
+				span.textContent = randomCharLike(finalChar);
+				step += 1;
+				if (step >= SCRAMBLE_STEPS) {
+					window.clearInterval(timer);
+					span.textContent = finalChar;
+				}
+			}, SCRAMBLE_STEP_MS);
+		}, startDelay);
+	});
+
+	return lastFinish;
+}
+
 document.addEventListener("astro:page-load", () => {
 	const area = document.querySelector<HTMLElement>(".detail");
 	const stage = document.querySelector<HTMLElement>(".detail-stage");
 	const title = document.getElementById("detailTitle");
 	const shadow = document.getElementById("detailShadow");
+	const descriptionParagraphs = document.querySelectorAll<HTMLElement>(".description p");
+
+	if (descriptionParagraphs.length && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+		window.setTimeout(() => {
+			descriptionParagraphs.forEach((paragraph) => splitFlapReveal(paragraph));
+		}, 300);
+	}
+
+	document.addEventListener("i18n:changed", () => {
+		if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+		document.querySelectorAll<HTMLElement>(".description p").forEach((paragraph) => splitFlapReveal(paragraph));
+	});
 
 	if (area && stage && title && shadow) {
 		const MAX_TILT = 32;
