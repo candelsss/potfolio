@@ -221,7 +221,7 @@
 		en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
 	};
 
-	const translations = {
+	const translations: { es: Record<string, string>; en: Record<string, string> } = {
 		es: {
 			portfolio: "PORTFOLIO",
 			contact: "CORREO",
@@ -299,7 +299,7 @@
 	const LANG_KEY = "lang";
 	const THEME_KEY = "theme";
 
-	const header = document.querySelector(".site-header");
+	const header = document.querySelector<HTMLElement>(".site-header");
 	const clockDayEl = document.getElementById("clockDay");
 	const clockTimeEl = document.getElementById("clockTime");
 	const langToggles = document.querySelectorAll(".lang-toggle");
@@ -308,9 +308,9 @@
 	const menuToggle = document.getElementById("menuToggle");
 	const mobileMenu = document.getElementById("mobileMenu");
 
-	let lang = localStorage.getItem(LANG_KEY) || "es";
+	let lang: "es" | "en" = localStorage.getItem(LANG_KEY) === "en" ? "en" : "es";
 
-	function pad(n) {
+	function pad(n: number) {
 		return String(n).padStart(2, "0");
 	}
 
@@ -335,7 +335,7 @@
 		updateClock();
 	}
 
-	function applyTheme(theme) {
+	function applyTheme(theme: string) {
 		document.documentElement.setAttribute("data-theme", theme);
 	}
 

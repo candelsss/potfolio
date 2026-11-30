@@ -257,10 +257,10 @@ function splitFlapReveal(el: HTMLElement) {
 }
 
 document.addEventListener("astro:page-load", () => {
-	const area = document.querySelector<HTMLElement>(".detail");
-	const stage = document.querySelector<HTMLElement>(".detail-stage");
-	const title = document.getElementById("detailTitle");
-	const shadow = document.getElementById("detailShadow");
+	const areaEl = document.querySelector<HTMLElement>(".detail");
+	const stageEl = document.querySelector<HTMLElement>(".detail-stage");
+	const titleEl = document.getElementById("detailTitle");
+	const shadowEl = document.getElementById("detailShadow");
 	const descriptionParagraphs = document.querySelectorAll<HTMLElement>(".description p");
 
 	if (descriptionParagraphs.length && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
@@ -274,7 +274,11 @@ document.addEventListener("astro:page-load", () => {
 		document.querySelectorAll<HTMLElement>(".description p").forEach((paragraph) => splitFlapReveal(paragraph));
 	});
 
-	if (area && stage && title && shadow) {
+	if (areaEl && stageEl && titleEl && shadowEl) {
+		const area = areaEl;
+		const stage = stageEl;
+		const title = titleEl;
+		const shadow = shadowEl;
 		const MAX_TILT = 32;
 		const MAX_SHIFT = 60;
 		const MAX_SHADOW_SHIFT = 70;
