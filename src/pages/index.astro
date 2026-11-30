@@ -3,16 +3,89 @@ import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout title="Cande">
-	<h1 class="placeholder-text" data-i18n="page-home">Cande.</h1>
+	<div class="home">
+		<h1 class="home-title" data-i18n="page-home">Cande.</h1>
+		<p class="home-subtitle" data-i18n="home-subtitle">de visera estudio</p>
+
+		<div class="home-skills">
+			<div class="skills-col">
+				<span data-i18n="skill-design-code">Diseño y código</span>
+				<span data-i18n="skill-frontend">Front-end</span>
+				<span data-i18n="skill-web-dev">Desarrollo web</span>
+			</div>
+			<div class="skills-col skills-col--right">
+				<span data-i18n="skill-ux-ui">UX/UI</span>
+				<span data-i18n="skill-prototyping">Prototipado</span>
+			</div>
+		</div>
+	</div>
 </Layout>
 
 <style>
-	.placeholder-text {
+	.home {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		max-width: min(90vw, 56rem);
+	}
+
+	.home-title {
 		margin: 0;
 		font-family: var(--text-primary);
 		font-weight: 700;
-		font-size: clamp(3rem, 14vw, 10rem);
+		font-size: clamp(3rem, 14vw, 12rem);
+		line-height: 0.85;
 		color: var(--txt);
-		text-align: center;
+	}
+
+	.home-subtitle {
+		margin: 0;
+		font-family: var(--text-secondary);
+		font-weight: 400;
+		font-size: clamp(0.9rem, 1.6vw, 1.25rem);
+		color: var(--txt);
+	}
+
+	.home-skills {
+		align-self: stretch;
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		margin-top: clamp(1rem, 4vw, 2.5rem);
+		font-family: var(--text-secondary);
+		font-weight: 400;
+		font-size: clamp(0.85rem, 1.4vw, 1.1rem);
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+		color: var(--txt);
+	}
+
+	.skills-col {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35em;
+	}
+
+	.skills-col:first-child {
+		/* Optical correction: the mono font's letterforms sit slightly
+		   further left than the bold title's rounded "C", so nudge this
+		   column in to make both edges line up visually. */
+		margin-left: clamp(0.2rem, 0.6vw, 0.55rem);
+	}
+
+	.skills-col--right {
+		text-align: right;
+	}
+
+	@media (max-width: 600px) {
+		.home-skills {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 1em;
+		}
+
+		.skills-col--right {
+			text-align: left;
+		}
 	}
 </style>

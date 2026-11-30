@@ -3,7 +3,10 @@ export interface Project {
 	number: string;
 	title: string;
 	tagKey: string;
-	description: string;
+	description: string[];
+	role?: string;
+	year?: string;
+	link?: string;
 }
 
 export const projects: Project[] = [
@@ -12,39 +15,64 @@ export const projects: Project[] = [
 		number: "01",
 		title: "Visera.",
 		tagKey: "tag-visera",
-		description:
+		description: [
 			"Visera es un estudio creativo independiente que aporta valor real y tangible a las marcas a través de ideas frescas, diseños que conectan y campañas que impactan.",
+		],
+		role: "front-end",
+		year: "2026",
+		link: "https://viseraestudio.es/",
 	},
 	{
 		slug: "literal",
 		number: "02",
 		title: "Literal",
 		tagKey: "tag-literal",
-		description:
-			"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam quis nostrud.",
+		description: [
+			"No vamos a contarte cómo vivir tu vida para dejar de ser uno más. Simplemente, hazlo. No vamos a enseñarte nada que no puedas entender. El secreto está en no perder de vista lo esencial. Y, por eso, aquí no hay secretos. No vamos a descubrirte un mundo nuevo, porque siempre vamos a mostrarte las cosas como son. Y no, no vamos a darle muchas vueltas. Así, será imposible que te pierdas. Porque para ser diferente sólo tienes que expresarte. Así. Tal cual. Como quieras, como eres. Literal.",
+		],
+		role: "front-end",
+		year: "2025",
+		link: "https://literal-literal.es/",
 	},
 	{
 		slug: "espacio-akaal",
 		number: "03",
 		title: "Espacio AKAAL",
 		tagKey: "tag-espacio",
-		description:
-			"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam quis nostrud.",
+		description: [
+			"La práctica empieza antes de poner los pies sobre la esterilla. Empieza cuando decides venir a Espacio Akaal, cuando dejas el móvil, sueltas el ruido de fuera y te regalas un momento para ti. Aquí no hay prisa ni comparación: solo tu respiración, tu cuerpo y el tiempo que decides dedicarte. Un espacio pensado para que, al salir, te lleves algo más que una clase — te lleves calma.",
+		],
+		role: "ux/ui | front-end",
+		year: "2025",
+		link: "https://espacioakaal.com/",
 	},
 	{
 		slug: "la-mesita",
 		number: "04",
 		title: "La Mesita",
 		tagKey: "tag-mesita",
-		description:
-			"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam quis nostrud.",
+		description: [
+			"No hace falta una gran mesa.",
+			"Ni mantel de lino, ni invitación formal.",
+			"El mejor momento cabe en un rincón del balcón, la encimera de la cocina, la pausa entre dos cosas, el brindis antes de la comida.",
+			"La Mesita nace de ahí.",
+			"De lo pequeño que se hace grande. Del sabor que no necesita excusas. De lo que se comparte sin ceremonia, pero con amor.",
+			"Somos de acá.",
+			"De los sabores que tienen historia, de los gestos simples que se repiten con cariño.",
+		],
+		role: "ux/ui | front-end",
+		link: "https://lamesita.es/",
 	},
 	{
 		slug: "mode-studio",
 		number: "05",
 		title: "MODE studio",
 		tagKey: "tag-mode",
-		description:
-			"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam quis nostrud.",
+		description: [
+			"La luz que cambia a lo largo del día. La textura de un ladrillo que lleva décadas ahí. El tacto de la madera en una puerta que se abre cada mañana. En Mode Studio, la arquitectura parte de esos detalles. Su web los recoge en imágenes y deja espacio para recorrer cada proyecto con calma, como quien entra por primera vez en una casa y se queda un rato mirando.",
+		],
+		role: "ux/ui | front-end",
+		year: "2024",
+		link: "https://mode-studio.es/",
 	},
 ];

@@ -1,8 +1,7 @@
 ---
-const currentPath = Astro.url.pathname;
 ---
 
-<header class="site-header">
+<header class="site-header" transition:name="site-header" transition:persist>
 	<div class="clock" id="clock" aria-live="off">
 		<span class="clock-day" id="clockDay"></span>
 		<span class="clock-time" id="clockTime"></span>
@@ -28,8 +27,8 @@ const currentPath = Astro.url.pathname;
 
 	<div class="header-right">
 		<nav class="header-nav">
-			<a href="/portfolio" data-i18n="portfolio" class:list={["nav-link", { "is-active": currentPath === "/portfolio" }]}>PORTFOLIO</a>
-			<a href="/contacto" data-i18n="contact" class:list={["nav-link", { "is-active": currentPath === "/contacto" }]}>CONTACTO</a>
+			<a href="/portfolio" data-i18n="portfolio" class="nav-link">PORTFOLIO</a>
+			<a href="mailto:candela@viseraestudio.es" data-i18n="contact" class="nav-link">CORREO</a>
 		</nav>
 		<button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
 			<span class="theme-toggle-thumb"></span>
@@ -38,8 +37,8 @@ const currentPath = Astro.url.pathname;
 
 	<div class="mobile-menu" id="mobileMenu" hidden>
 		<nav class="mobile-menu-nav">
-			<a href="/portfolio" data-i18n="portfolio" class:list={["nav-link", { "is-active": currentPath === "/portfolio" }]}>PORTFOLIO</a>
-			<a href="/contacto" data-i18n="contact" class:list={["nav-link", { "is-active": currentPath === "/contacto" }]}>CONTACTO</a>
+			<a href="/portfolio" data-i18n="portfolio" class="nav-link">PORTFOLIO</a>
+			<a href="mailto:candela@viseraestudio.es" data-i18n="contact" class="nav-link">CORREO</a>
 		</nav>
 		<button type="button" class="lang-toggle" id="langToggleMobile" aria-label="Switch language">
 			<span>LANG</span>
@@ -124,22 +123,6 @@ const currentPath = Astro.url.pathname;
 	.header-nav a:hover,
 	.mobile-menu-nav a:hover {
 		text-decoration: underline;
-	}
-
-	.nav-link.is-active {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-	}
-
-	.nav-link.is-active::before,
-	.nav-link.is-active::after {
-		content: "";
-		width: 4px;
-		height: 4px;
-		border-radius: 50%;
-		background: currentColor;
-		flex-shrink: 0;
 	}
 
 	.theme-toggle {
@@ -231,7 +214,8 @@ const currentPath = Astro.url.pathname;
 </style>
 
 <script>
-	document.addEventListener("astro:page-load", () => {
+
+	function initHeader() {
 	const dayLabels = {
 		es: ["DOM", "LUN", "MAR", "MIE", "JUE", "VIE", "SAB"],
 		en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
@@ -240,27 +224,75 @@ const currentPath = Astro.url.pathname;
 	const translations = {
 		es: {
 			portfolio: "PORTFOLIO",
-			contact: "CONTACTO",
+			contact: "CORREO",
 			menu: "MENÚ",
+			"back-link": "volver",
 			"tag-visera": "estudio creativo",
 			"tag-literal": "marca creativa",
 			"tag-espacio": "web corporativa",
 			"tag-mesita": "web corporativa",
 			"tag-mode": "portfolio",
 			"page-home": "Cande.",
-			"page-contact": "Contacto",
+			"home-subtitle": "de visera estudio",
+			"skill-design-code": "Diseño y código",
+			"skill-frontend": "Front-end",
+			"skill-web-dev": "Desarrollo web",
+			"skill-ux-ui": "UX/UI",
+			"skill-prototyping": "Prototipado",
+			"desc-visera-0":
+				"Visera es un estudio creativo independiente que aporta valor real y tangible a las marcas a través de ideas frescas, diseños que conectan y campañas que impactan.",
+			"desc-literal-0":
+				"No vamos a contarte cómo vivir tu vida para dejar de ser uno más. Simplemente, hazlo. No vamos a enseñarte nada que no puedas entender. El secreto está en no perder de vista lo esencial. Y, por eso, aquí no hay secretos. No vamos a descubrirte un mundo nuevo, porque siempre vamos a mostrarte las cosas como son. Y no, no vamos a darle muchas vueltas. Así, será imposible que te pierdas. Porque para ser diferente sólo tienes que expresarte. Así. Tal cual. Como quieras, como eres. Literal.",
+			"desc-espacio-akaal-0":
+				"La práctica empieza antes de poner los pies sobre la esterilla. Empieza cuando decides venir a Espacio Akaal, cuando dejas el móvil, sueltas el ruido de fuera y te regalas un momento para ti. Aquí no hay prisa ni comparación: solo tu respiración, tu cuerpo y el tiempo que decides dedicarte. Un espacio pensado para que, al salir, te lleves algo más que una clase — te lleves calma.",
+			"desc-la-mesita-0": "No hace falta una gran mesa.",
+			"desc-la-mesita-1": "Ni mantel de lino, ni invitación formal.",
+			"desc-la-mesita-2":
+				"El mejor momento cabe en un rincón del balcón, la encimera de la cocina, la pausa entre dos cosas, el brindis antes de la comida.",
+			"desc-la-mesita-3": "La Mesita nace de ahí.",
+			"desc-la-mesita-4":
+				"De lo pequeño que se hace grande. Del sabor que no necesita excusas. De lo que se comparte sin ceremonia, pero con amor.",
+			"desc-la-mesita-5": "Somos de acá.",
+			"desc-la-mesita-6":
+				"De los sabores que tienen historia, de los gestos simples que se repiten con cariño.",
+			"desc-mode-studio-0":
+				"La luz que cambia a lo largo del día. La textura de un ladrillo que lleva décadas ahí. El tacto de la madera en una puerta que se abre cada mañana. En Mode Studio, la arquitectura parte de esos detalles. Su web los recoge en imágenes y deja espacio para recorrer cada proyecto con calma, como quien entra por primera vez en una casa y se queda un rato mirando.",
 		},
 		en: {
 			portfolio: "PORTFOLIO",
-			contact: "CONTACT",
+			contact: "EMAIL",
 			menu: "MENU",
+			"back-link": "back",
 			"tag-visera": "creative studio",
 			"tag-literal": "creative branding",
 			"tag-espacio": "corporate website",
 			"tag-mesita": "corporate website",
 			"tag-mode": "portfolio",
 			"page-home": "Cande.",
-			"page-contact": "Contact",
+			"home-subtitle": "by visera estudio",
+			"skill-design-code": "Design & code",
+			"skill-frontend": "Front-end",
+			"skill-web-dev": "Web development",
+			"skill-ux-ui": "UX/UI",
+			"skill-prototyping": "Prototyping",
+			"desc-visera-0":
+				"Visera is an independent creative studio that brings real, tangible value to brands through fresh ideas, designs that connect, and campaigns that make an impact.",
+			"desc-literal-0":
+				"We're not going to tell you how to live your life to stop being just another one. Just do it. We're not going to teach you anything you can't already understand. The secret is in not losing sight of what matters. And that's why there are no secrets here. We're not going to show you a new world, because we'll always show you things as they are. And no, we're not going to overthink it. That way, it'll be impossible for you to get lost. Because to be different, all you have to do is express yourself. Just like that. As you are. However you want. Literal.",
+			"desc-espacio-akaal-0":
+				"The practice begins before you even step onto the mat. It begins the moment you decide to come to Espacio Akaal, when you put your phone away, let go of the noise outside, and give yourself a moment for you. There's no rush or comparison here — just your breath, your body, and the time you choose to give yourself. A space designed so that, when you leave, you take home more than a class — you take home calm.",
+			"desc-la-mesita-0": "You don't need a big table.",
+			"desc-la-mesita-1": "No linen tablecloth, no formal invitation.",
+			"desc-la-mesita-2":
+				"The best moment fits in a corner of the balcony, the kitchen counter, the pause between two things, the toast before the meal.",
+			"desc-la-mesita-3": "La Mesita was born from that.",
+			"desc-la-mesita-4":
+				"From the small that becomes big. From flavor that needs no excuses. From what's shared without ceremony, but with love.",
+			"desc-la-mesita-5": "We're from here.",
+			"desc-la-mesita-6":
+				"From flavors with history, from simple gestures repeated with care.",
+			"desc-mode-studio-0":
+				"The light that changes throughout the day. The texture of a brick that's been there for decades. The feel of wood on a door that opens every morning. At Mode Studio, architecture starts from those details. Its website gathers them in images and leaves room to move through each project calmly, like someone stepping into a house for the first time and staying a while to look around.",
 		},
 	};
 
@@ -346,5 +378,18 @@ const currentPath = Astro.url.pathname;
 	updateClock();
 	clearInterval((window as any).__headerClockInterval);
 	(window as any).__headerClockInterval = setInterval(updateClock, 1000);
-	});
+	}
+
+	document.addEventListener("astro:page-load", initHeader);
+
+	// Pages without <ClientRouter /> (e.g. /) never dispatch
+	// astro:page-load, since there's no Astro router present to fire it —
+	// fall back to a normal page-load init for those.
+	if (!document.querySelector('meta[name="astro-view-transitions-enabled"]')) {
+		if (document.readyState === "loading") {
+			document.addEventListener("DOMContentLoaded", initHeader, { once: true });
+		} else {
+			initHeader();
+		}
+	}
 </script>
