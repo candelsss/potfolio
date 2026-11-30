@@ -135,7 +135,7 @@ const { project } = Astro.props;
 
 	.detail-title {
 		display: flex;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
 		align-items: baseline;
 		justify-content: center;
 		gap: 24px;
@@ -144,6 +144,7 @@ const { project } = Astro.props;
 		font-family: var(--text-primary);
 		font-weight: 700;
 		font-size: clamp(3rem, 10vw, 8rem);
+		white-space: nowrap;
 		color: var(--txt);
 		cursor: grab;
 		user-select: none;
@@ -207,12 +208,6 @@ const { project } = Astro.props;
 		}
 	}
 
-	@media (max-width: 480px) {
-		.detail-title {
-			gap: 10px;
-			font-size: clamp(2rem, 11vw, 8rem);
-		}
-	}
 </style>
 
 <script>
@@ -268,7 +263,47 @@ function splitFlapReveal(el: HTMLElement) {
 	return lastFinish;
 }
 
+const TITLE_REFERENCE_SIZE = 1000;
+const TITLE_MAX_FONT_SIZE = 128;
+const TITLE_SIDE_PADDING = 32;
+
+function fitDetailTitle() {
+	const stage = document.querySelector<HTMLElement>(".detail-stage");
+	const title = document.getElementById("detailTitle");
+	const number = document.querySelector<HTMLElement>(".detail-number");
+	const word = document.querySelector<HTMLElement>(".detail-word");
+	if (!stage || !title || !number || !word) return;
+
+	const containerWidth = stage.clientWidth;
+	if (!containerWidth) return;
+
+	title.style.fontSize = `${TITLE_REFERENCE_SIZE}px`;
+	const numberNatural = number.scrollWidth;
+	const wordNatural = word.scrollWidth;
+	const gap = Number.parseFloat(getComputedStyle(title).columnGap) || 24;
+	const naturalTotal = numberNatural + wordNatural + gap;
+	if (!naturalTotal) return;
+
+	const available = Math.max(0, containerWidth - TITLE_SIDE_PADDING);
+	const finalSize = Math.min(TITLE_MAX_FONT_SIZE, (TITLE_REFERENCE_SIZE * available) / naturalTotal);
+	title.style.fontSize = `${finalSize}px`;
+}
+
+document.addEventListener("astro:after-swap", fitDetailTitle);
+
 document.addEventListener("astro:page-load", () => {
+	if (document.fonts?.ready) {
+		document.fonts.ready.then(fitDetailTitle);
+	} else {
+		fitDetailTitle();
+	}
+
+	let resizeTimer: ReturnType<typeof setTimeout>;
+	window.addEventListener("resize", () => {
+		clearTimeout(resizeTimer);
+		resizeTimer = setTimeout(fitDetailTitle, 150);
+	});
+
 	const areaEl = document.querySelector<HTMLElement>(".detail");
 	const stageEl = document.querySelector<HTMLElement>(".detail-stage");
 	const titleEl = document.getElementById("detailTitle");
