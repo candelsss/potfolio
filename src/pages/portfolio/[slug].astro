@@ -135,9 +135,12 @@ const { project } = Astro.props;
 
 	.detail-title {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: baseline;
+		justify-content: center;
 		gap: 24px;
 		margin: 0;
+		max-width: 100%;
 		font-family: var(--text-primary);
 		font-weight: 700;
 		font-size: clamp(3rem, 10vw, 8rem);
@@ -198,7 +201,16 @@ const { project } = Astro.props;
 		}
 
 		.detail-footer {
+			flex-wrap: wrap;
+			row-gap: 8px;
 			gap: 12px;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.detail-title {
+			gap: 10px;
+			font-size: clamp(2rem, 11vw, 8rem);
 		}
 	}
 </style>
