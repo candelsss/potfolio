@@ -14,7 +14,7 @@ export function getStaticPaths() {
 const { project } = Astro.props;
 ---
 
-<html lang="en">
+<html lang="es">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -138,7 +138,7 @@ const { project } = Astro.props;
 		flex-wrap: nowrap;
 		align-items: baseline;
 		justify-content: center;
-		gap: 24px;
+		gap: 1.5rem;
 		margin: 0;
 		max-width: 100%;
 		font-family: var(--text-primary);
@@ -201,11 +201,15 @@ const { project } = Astro.props;
 			font-size: 1rem;
 		}
 
+		.detail-title {
+			gap: 0.75rem;
+		}
+
 		.detail-footer {
 			flex-direction: column;
 			align-items: center;
 			text-align: center;
-			gap: 8px;
+			gap: 0.5rem;
 		}
 	}
 
@@ -265,14 +269,23 @@ function splitFlapReveal(el: HTMLElement) {
 }
 
 const TITLE_REFERENCE_SIZE = 1000;
-const TITLE_MAX_FONT_SIZE = 128;
-const TITLE_SIDE_PADDING = 32;
+const TITLE_MAX_FONT_SIZE_PX = 128;
+const TITLE_SIDE_PADDING_PX = 48;
+
+function rootFontSizePx() {
+	return Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+}
+
+function pxToRem(px: number) {
+	return `${px / rootFontSizePx()}rem`;
+}
 
 function fitDetailTitle() {
 	const stage = document.querySelector<HTMLElement>(".detail-stage");
 	const title = document.getElementById("detailTitle");
 	const number = document.querySelector<HTMLElement>(".detail-number");
 	const word = document.querySelector<HTMLElement>(".detail-word");
+	const shadow = document.getElementById("detailShadow");
 	if (!stage || !title || !number || !word) return;
 
 	const containerWidth = stage.clientWidth;
@@ -285,20 +298,23 @@ function fitDetailTitle() {
 	const naturalTotal = numberNatural + wordNatural + gap;
 	if (!naturalTotal) return;
 
-	const available = Math.max(0, containerWidth - TITLE_SIDE_PADDING);
-	const finalSize = Math.min(TITLE_MAX_FONT_SIZE, (TITLE_REFERENCE_SIZE * available) / naturalTotal);
-	title.style.fontSize = `${finalSize}px`;
+	const available = Math.max(0, containerWidth - TITLE_SIDE_PADDING_PX);
+	const finalSizePx = Math.min(TITLE_MAX_FONT_SIZE_PX, (TITLE_REFERENCE_SIZE * available) / naturalTotal);
+	title.style.fontSize = pxToRem(finalSizePx);
 
-	const shadow = document.getElementById("detailShadow");
 	if (shadow) {
 		const titleWidth = title.getBoundingClientRect().width;
-		shadow.style.width = `${titleWidth * 0.72}px`;
-		shadow.style.height = `${Math.max(24, finalSize * 0.34)}px`;
-		shadow.style.marginTop = `${finalSize * 0.62}px`;
+		shadow.style.width = pxToRem(titleWidth * 0.72);
+		shadow.style.height = pxToRem(Math.max(24, finalSizePx * 0.34));
+		shadow.style.marginTop = pxToRem(finalSizePx * 0.62);
 	}
 }
 
 document.addEventListener("astro:after-swap", fitDetailTitle);
+window.addEventListener("load", fitDetailTitle);
+if (document.fonts?.addEventListener) {
+	document.fonts.addEventListener("loadingdone", fitDetailTitle);
+}
 
 document.addEventListener("astro:page-load", () => {
 	if (document.fonts?.ready) {

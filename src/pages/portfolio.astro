@@ -4,7 +4,7 @@ import Header from "../components/Header.astro";
 import { ClientRouter } from "astro:transitions";
 ---
 
-<html lang="en">
+<html lang="es">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -207,6 +207,15 @@ import { ClientRouter } from "astro:transitions";
 			grid-template-columns: 1fr;
 			row-gap: 0;
 		}
+
+		.projects {
+			gap: 10px;
+			padding: 1.25rem;
+		}
+
+		.project-item {
+			gap: 10px;
+		}
 	}
 
 </style>
@@ -274,9 +283,19 @@ import { ClientRouter } from "astro:transitions";
 		});
 	}
 
+	function pxFontSizesToRem(selector: string) {
+		const rootPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+		document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+			const px = Number.parseFloat(el.style.fontSize || "0");
+			if (!px) return;
+			el.style.fontSize = `${px / rootPx}rem`;
+		});
+	}
+
 	function applyLayout() {
 		fitTextToWidth();
 		clampToViewportHeight();
+		pxFontSizesToRem(".fit-text, .project-number");
 	}
 
 	// Run as early as possible on a soft navigation (before the view transition
