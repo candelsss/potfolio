@@ -4,9 +4,10 @@ import Header from "../components/Header.astro";
 
 interface Props {
 	title?: string;
+	description?: string;
 }
 
-const { title = "Astro" } = Astro.props;
+const { title = "Astro", description = "Diseño y código para marcas, estudios y espacios con identidad propia." } = Astro.props;
 ---
 
 <html lang="es">
@@ -17,6 +18,7 @@ const { title = "Astro" } = Astro.props;
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="google" content="notranslate" />
+		<meta name="description" content={description} />
 		<title>{title}</title>
 		<script is:inline>
 			const theme = localStorage.getItem("theme");

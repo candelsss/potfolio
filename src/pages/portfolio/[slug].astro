@@ -12,6 +12,10 @@ export function getStaticPaths() {
 }
 
 const { project } = Astro.props;
+
+const fullDescription = project.description.join(" ");
+const metaDescription =
+	fullDescription.length > 155 ? `${fullDescription.slice(0, 155).trim()}…` : fullDescription;
 ---
 
 <html lang="es">
@@ -22,7 +26,8 @@ const { project } = Astro.props;
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="google" content="notranslate" />
-		<title>{project.title}</title>
+		<meta name="description" content={metaDescription} />
+		<title>{project.number} — {project.title}</title>
 		<script is:inline>
 			function applyStoredTheme() {
 				const theme = localStorage.getItem("theme");
