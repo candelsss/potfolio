@@ -18,6 +18,7 @@ const metaDescription =
 	fullDescription.length > 155 ? `${fullDescription.slice(0, 155).trim()}…` : fullDescription;
 const pageTitle = `${project.number} — ${project.title}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 ---
 
 <html lang="es">
@@ -34,6 +35,11 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		<meta property="og:url" content={canonicalURL} />
 		<meta property="og:title" content={pageTitle} />
 		<meta property="og:description" content={metaDescription} />
+		<meta property="og:image" content={ogImageURL} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={metaDescription} />
+		<meta name="twitter:image" content={ogImageURL} />
 		<title>{pageTitle}</title>
 		<script is:inline>
 			function applyStoredTheme() {
