@@ -55,15 +55,13 @@
 	--txt: #1e1e1e;
 }
 
-html,
-body {
+html {
 	overflow-x: hidden;
 	scrollbar-width: none;
 	-ms-overflow-style: none;
 }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
+html::-webkit-scrollbar {
 	display: none;
 }
 
