@@ -280,6 +280,14 @@ function pxToRem(px: number) {
 	return `${px / rootFontSizePx()}rem`;
 }
 
+function resolveGapPx(el: HTMLElement, containerWidthPx: number, fallback: number) {
+	const raw = getComputedStyle(el).columnGap;
+	if (raw.endsWith("%")) {
+		return (Number.parseFloat(raw) / 100) * containerWidthPx;
+	}
+	return Number.parseFloat(raw) || fallback;
+}
+
 function fitDetailTitle() {
 	const stage = document.querySelector<HTMLElement>(".detail-stage");
 	const title = document.getElementById("detailTitle");
@@ -294,7 +302,7 @@ function fitDetailTitle() {
 	title.style.fontSize = `${TITLE_REFERENCE_SIZE}px`;
 	const numberNatural = number.scrollWidth;
 	const wordNatural = word.scrollWidth;
-	const gap = Number.parseFloat(getComputedStyle(title).columnGap) || 24;
+	const gap = resolveGapPx(title, containerWidth, 24);
 	const naturalTotal = numberNatural + wordNatural + gap;
 	if (!naturalTotal) return;
 
