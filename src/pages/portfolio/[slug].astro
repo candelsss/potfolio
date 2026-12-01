@@ -16,6 +16,8 @@ const { project } = Astro.props;
 const fullDescription = project.description.join(" ");
 const metaDescription =
 	fullDescription.length > 155 ? `${fullDescription.slice(0, 155).trim()}…` : fullDescription;
+const pageTitle = `${project.number} — ${project.title}`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <html lang="es">
@@ -23,11 +25,16 @@ const metaDescription =
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
+		<link rel="canonical" href={canonicalURL} />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="google" content="notranslate" />
 		<meta name="description" content={metaDescription} />
-		<title>{project.number} — {project.title}</title>
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonicalURL} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={metaDescription} />
+		<title>{pageTitle}</title>
 		<script is:inline>
 			function applyStoredTheme() {
 				const theme = localStorage.getItem("theme");
