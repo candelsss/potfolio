@@ -61,6 +61,7 @@ export const projects: Project[] = [
 			"De los sabores que tienen historia, de los gestos simples que se repiten con cariño.",
 		],
 		role: "ux/ui | front-end",
+		year: "2025",
 		link: "https://lamesita.es/",
 	},
 	{
