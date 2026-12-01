@@ -12,7 +12,7 @@ import { projects } from "../data/projects";
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<title>Portfolio — Candels.</title>
 		<script is:inline>
 			function applyStoredTheme() {
 				const theme = localStorage.getItem("theme");
@@ -26,22 +26,26 @@ import { projects } from "../data/projects";
 	<body>
 		<Header />
 
-		<div class="deco-squares" aria-hidden="true">
-			<span class="deco-square"></span>
-			<span class="deco-square"></span>
-			<span class="deco-square"></span>
-		</div>
+		<main>
+			<h1 class="sr-only">Portfolio</h1>
 
-		<ul class="project-list">
-			{projects.map((project) => (
-				<li class="project-row">
-					<a class="project-link" href={`/portfolio/${project.slug}`}>
-						<h2 class="project-title" transition:name={`title-${project.slug}`}>{project.title}</h2>
-						<span class="project-number" transition:name={`number-${project.slug}`}>({project.number})</span>
-					</a>
-				</li>
-			))}
-		</ul>
+			<div class="deco-squares" aria-hidden="true">
+				<span class="deco-square"></span>
+				<span class="deco-square"></span>
+				<span class="deco-square"></span>
+			</div>
+
+			<ul class="project-list">
+				{projects.map((project) => (
+					<li class="project-row">
+						<a class="project-link" href={`/portfolio/${project.slug}`}>
+							<h2 class="project-title" transition:name={`title-${project.slug}`}>{project.title}</h2>
+							<span class="project-number" transition:name={`number-${project.slug}`}>({project.number})</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</main>
 	</body>
 </html>
 

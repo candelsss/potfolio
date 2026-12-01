@@ -35,7 +35,7 @@ const { project } = Astro.props;
 	<body>
 		<Header />
 
-		<div class="detail">
+		<main class="detail">
 			<a href="/portfolio" class="back-link" data-i18n="back-link">volver</a>
 			<div class="description">
 				{project.description.map((paragraph, index) => (
@@ -50,7 +50,7 @@ const { project } = Astro.props;
 				</h1>
 			</div>
 
-			<div class="detail-footer">
+			<footer class="detail-footer">
 				<div class="detail-dots" aria-hidden="true">
 					<span class="detail-dot"></span>
 					<span class="detail-dot"></span>
@@ -70,8 +70,8 @@ const { project } = Astro.props;
 					<span class="detail-dot"></span>
 					<span class="detail-dot"></span>
 				</div>
-			</div>
-		</div>
+			</footer>
+		</main>
 	</body>
 </html>
 

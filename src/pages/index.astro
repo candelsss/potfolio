@@ -2,21 +2,21 @@
 import Layout from "../layouts/Layout.astro";
 ---
 
-<Layout title="Cande">
+<Layout title="Candels.">
 	<div class="home">
 		<h1 class="home-title" data-i18n="page-home">Candels.</h1>
 		<p class="home-subtitle" data-i18n="home-subtitle">la web de las webs</p>
 
 		<div class="home-skills">
-			<div class="skills-col">
-				<span data-i18n="skill-ux-ui">UX/UI</span>
-				<span data-i18n="skill-prototyping">Prototipado</span>
-			</div>
-			<div class="skills-col">
-				<span data-i18n="skill-frontend">Front-end</span>
-				<span data-i18n="skill-web-dev">Desarrollo web</span>
-				<span data-i18n="skill-design-code">Diseño y código</span>
-			</div>
+			<ul class="skills-col">
+				<li data-i18n="skill-ux-ui">UX/UI</li>
+				<li data-i18n="skill-prototyping">Prototipado</li>
+			</ul>
+			<ul class="skills-col">
+				<li data-i18n="skill-frontend">Front-end</li>
+				<li data-i18n="skill-web-dev">Desarrollo web</li>
+				<li data-i18n="skill-design-code">Diseño y código</li>
+			</ul>
 		</div>
 	</div>
 </Layout>
@@ -63,6 +63,7 @@ import Layout from "../layouts/Layout.astro";
 		display: flex;
 		flex-direction: column;
 		gap: 0.15em;
+		list-style: none;
 	}
 
 	.skills-col:first-child {
@@ -97,7 +98,7 @@ import Layout from "../layouts/Layout.astro";
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.home-skills span {
+		.home-skills li {
 			opacity: 0;
 		}
 	}
@@ -161,7 +162,7 @@ import Layout from "../layouts/Layout.astro";
 
 	function revealSkills() {
 		if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
-		document.querySelectorAll<HTMLElement>(".home-skills span").forEach((span) => splitFlapReveal(span));
+		document.querySelectorAll<HTMLElement>(".home-skills li").forEach((item) => splitFlapReveal(item));
 	}
 
 	window.setTimeout(revealSkills, 1500);
