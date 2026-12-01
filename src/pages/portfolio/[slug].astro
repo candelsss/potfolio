@@ -44,11 +44,15 @@ const { project } = Astro.props;
 			</div>
 
 			<div class="detail-stage">
-				<div class="detail-shadow" id="detailShadow"></div>
 				<h1 class="detail-title" id="detailTitle">
 					<span class="detail-number" transition:name={`number-${project.slug}`}>{project.number}</span>
 					<span class="detail-word" transition:name={`title-${project.slug}`}>{project.title}</span>
 				</h1>
+				<div class="detail-dots" aria-hidden="true">
+					<span class="detail-dot"></span>
+					<span class="detail-dot"></span>
+					<span class="detail-dot"></span>
+				</div>
 			</div>
 
 			{(project.year || project.role || project.link) && (
@@ -130,8 +134,10 @@ const { project } = Astro.props;
 		position: relative;
 		z-index: 1;
 		display: flex;
+		flex-direction: column;
 		align-items: center;
 		justify-content: center;
+		gap: 1.5rem;
 		touch-action: none;
 	}
 
@@ -164,18 +170,16 @@ const { project } = Astro.props;
 		font-size: 0.3em;
 	}
 
-	.detail-shadow {
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		width: min(65vw, 560px);
-		height: 42px;
-		margin-top: clamp(2.5rem, 7vw, 5.5rem);
-		background: radial-gradient(ellipse at center, var(--txt) 0%, transparent 72%);
-		filter: blur(8px);
-		transform: translate(-50%, -50%);
+	.detail-dots {
+		display: flex;
+		gap: 0.6rem;
 		pointer-events: none;
-		transition: transform 0.15s ease-out, opacity 0.15s ease-out;
+	}
+
+	.detail-dot {
+		width: 10px;
+		height: 10px;
+		background: var(--txt);
 	}
 
 	.detail-footer {
@@ -186,14 +190,13 @@ const { project } = Astro.props;
 		font-weight: 400;
 		font-size: 1rem;
 		text-transform: lowercase;
+
 		color: var(--txt);
 		position: fixed;
 		left: 0;
-		bottom: 0;
+		bottom: 5%;
 		width: 100%;
-		box-sizing: border-box;
 		padding: 0 1rem 1rem;
-		background: var(--bg);
 	}
 
 	.detail-link {
@@ -219,6 +222,7 @@ const { project } = Astro.props;
 			align-items: center;
 			text-align: center;
 			gap: 0.5rem;
+
 		}
 	}
 
@@ -302,7 +306,6 @@ function fitDetailTitle() {
 	const title = document.getElementById("detailTitle");
 	const number = document.querySelector<HTMLElement>(".detail-number");
 	const word = document.querySelector<HTMLElement>(".detail-word");
-	const shadow = document.getElementById("detailShadow");
 	if (!stage || !title || !number || !word) return;
 
 	const containerWidth = stage.clientWidth;
@@ -318,13 +321,6 @@ function fitDetailTitle() {
 	const available = Math.max(0, containerWidth - TITLE_SIDE_PADDING_PX);
 	const finalSizePx = Math.min(TITLE_MAX_FONT_SIZE_PX, (TITLE_REFERENCE_SIZE * available) / naturalTotal);
 	title.style.fontSize = pxToRem(finalSizePx);
-
-	if (shadow) {
-		const titleWidth = title.getBoundingClientRect().width;
-		shadow.style.width = pxToRem(titleWidth * 0.72);
-		shadow.style.height = pxToRem(Math.max(24, finalSizePx * 0.34));
-		shadow.style.marginTop = pxToRem(finalSizePx * 0.62);
-	}
 }
 
 document.addEventListener("astro:after-swap", fitDetailTitle);
@@ -349,7 +345,6 @@ document.addEventListener("astro:page-load", () => {
 	const areaEl = document.querySelector<HTMLElement>(".detail");
 	const stageEl = document.querySelector<HTMLElement>(".detail-stage");
 	const titleEl = document.getElementById("detailTitle");
-	const shadowEl = document.getElementById("detailShadow");
 	const descriptionParagraphs = document.querySelectorAll<HTMLElement>(".description p");
 
 	if (descriptionParagraphs.length && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
@@ -363,28 +358,21 @@ document.addEventListener("astro:page-load", () => {
 		document.querySelectorAll<HTMLElement>(".description p").forEach((paragraph) => splitFlapReveal(paragraph));
 	});
 
-	if (areaEl && stageEl && titleEl && shadowEl) {
+	if (areaEl && stageEl && titleEl) {
 		const area = areaEl;
 		const stage = stageEl;
 		const title = titleEl;
-		const shadow = shadowEl;
 		const MAX_TILT = 32;
 		const MAX_SHIFT = 60;
-		const MAX_SHADOW_SHIFT = 70;
 		let dragging = false;
 		let dragStart = { x: 0, y: 0 };
 		let offset = { x: 0, y: 0 };
 		let dragOffsetStart = { x: 0, y: 0 };
 
-		function render(rotateX: number, rotateY: number, shiftX: number, shiftY: number, shadowExtraX: number, stretch: number, fade: number) {
+		function render(rotateX: number, rotateY: number, shiftX: number, shiftY: number) {
 			const tx = offset.x + shiftX;
 			const ty = offset.y + shiftY;
 			title.style.transform = `translate(${tx}px, ${ty}px) perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-
-			const shadowX = offset.x + shadowExtraX;
-			const shadowY = offset.y + shiftY * 0.6;
-			shadow.style.transform = `translate(calc(-50% + ${shadowX}px), calc(-50% + ${shadowY}px)) scaleX(${stretch})`;
-			shadow.style.opacity = `${fade}`;
 		}
 
 		function handleMove(event: PointerEvent) {
@@ -393,26 +381,21 @@ document.addEventListener("astro:page-load", () => {
 			const centerY = rect.top + rect.height / 2;
 			const dx = Math.max(-1, Math.min(1, (event.clientX - centerX) / (rect.width / 2)));
 			const dy = Math.max(-1, Math.min(1, (event.clientY - centerY) / (rect.height / 2)));
-			const stretch = 1 + Math.abs(dx) * 0.5;
-			const fade = Math.max(0.2, 0.5 - Math.abs(dx) * 0.2 - Math.abs(dy) * 0.15);
 
 			if (dragging) {
 				title.style.transition = "none";
-				shadow.style.transition = "none";
 				offset.x = dragOffsetStart.x + (event.clientX - dragStart.x);
 				offset.y = dragOffsetStart.y + (event.clientY - dragStart.y);
-				render(-dy * MAX_TILT, dx * MAX_TILT, 0, 0, 0, stretch, fade);
+				render(-dy * MAX_TILT, dx * MAX_TILT, 0, 0);
 			} else {
 				title.style.transition = "transform 0.15s ease-out";
-				shadow.style.transition = "transform 0.15s ease-out, opacity 0.15s ease-out";
-				render(-dy * MAX_TILT, dx * MAX_TILT, dx * MAX_SHIFT, dy * MAX_SHIFT, -dx * MAX_SHADOW_SHIFT, stretch, fade);
+				render(-dy * MAX_TILT, dx * MAX_TILT, dx * MAX_SHIFT, dy * MAX_SHIFT);
 			}
 		}
 
 		function settle() {
 			title.style.transition = "transform 0.4s ease";
-			shadow.style.transition = "transform 0.4s ease, opacity 0.4s ease";
-			render(0, 0, 0, 0, 0, 1, 0.5);
+			render(0, 0, 0, 0);
 		}
 
 		function endDrag() {
@@ -459,16 +442,14 @@ document.addEventListener("astro:page-load", () => {
 			event.preventDefault();
 			dragging = false;
 			title.style.transition = "transform 0.35s ease";
-			shadow.style.transition = "transform 0.35s ease, opacity 0.35s ease";
-			render(0, 0, 0, 0, 0, 1, 0.5);
+			render(0, 0, 0, 0);
 			window.setTimeout(() => navigate(href), 370);
 		});
 
 		document.addEventListener("astro:before-preparation", () => {
 			dragging = false;
 			title.style.transition = "none";
-			shadow.style.transition = "none";
-			render(0, 0, 0, 0, 0, 1, 0.5);
+			render(0, 0, 0, 0);
 		});
 	}
 });
