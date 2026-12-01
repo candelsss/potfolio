@@ -48,24 +48,29 @@ const { project } = Astro.props;
 					<span class="detail-number" transition:name={`number-${project.slug}`}>{project.number}</span>
 					<span class="detail-word" transition:name={`title-${project.slug}`}>{project.title}</span>
 				</h1>
+			</div>
+
+			<div class="detail-footer">
+				<div class="detail-dots" aria-hidden="true">
+					<span class="detail-dot"></span>
+					<span class="detail-dot"></span>
+					<span class="detail-dot"></span>
+				</div>
+				<div class="detail-footer-info">
+					{project.year && <span class="detail-year">{project.year}</span>}
+					{project.role && <span class="detail-role">{project.role}</span>}
+					{project.link && (
+						<a class="detail-link" href={project.link} target="_blank" rel="noopener noreferrer">
+							{new URL(project.link).hostname.replace(/^www\./, "")}
+						</a>
+					)}
+				</div>
 				<div class="detail-dots" aria-hidden="true">
 					<span class="detail-dot"></span>
 					<span class="detail-dot"></span>
 					<span class="detail-dot"></span>
 				</div>
 			</div>
-
-			{(project.year || project.role || project.link) && (
-				<div class="detail-footer">
-					{project.year ? <span class="detail-year">· {project.year} ·</span> : <span />}
-					{project.link && (
-						<a class="detail-link" href={project.link} target="_blank" rel="noopener noreferrer">
-							{new URL(project.link).hostname.replace(/^www\./, "")}
-						</a>
-					)}
-					{project.role ? <span class="detail-role">· {project.role} ·</span> : <span />}
-				</div>
-			)}
 		</div>
 	</body>
 </html>
@@ -75,7 +80,6 @@ const { project } = Astro.props;
 		display: flex;
 		flex-direction: column;
 		min-height: 100dvh;
-		border: 2px solid pink;
 	}
 
 	.detail {
@@ -83,7 +87,7 @@ const { project } = Astro.props;
 		flex-direction: column;
 		flex: 1;
 		padding: 1rem;
-		padding-bottom: 4rem
+		padding-bottom: 6.5rem;
 	}
 
 	.back-link {
@@ -183,20 +187,29 @@ const { project } = Astro.props;
 	}
 
 	.detail-footer {
+		position: fixed;
+		left: 0;
+		bottom: 0;
+		width: 100%;
 		display: flex;
 		justify-content: space-between;
-		align-items: baseline;
+		align-items: center;
+		gap: 1rem;
+		padding: 1rem 1.5rem;
 		font-family: var(--text-secondary);
 		font-weight: 400;
 		font-size: 1rem;
 		text-transform: lowercase;
-
 		color: var(--txt);
-		position: fixed;
-		left: 0;
-		bottom: 5%;
-		width: 100%;
-		padding: 0 1rem 1rem;
+		background: var(--bg);
+	}
+
+	.detail-footer-info {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.3rem;
+		text-align: center;
 	}
 
 	.detail-link {
@@ -215,14 +228,6 @@ const { project } = Astro.props;
 
 		.detail-title {
 			gap: 0.75rem;
-		}
-
-		.detail-footer {
-			flex-direction: column;
-			align-items: center;
-			text-align: center;
-			gap: 0.5rem;
-
 		}
 	}
 
