@@ -5,7 +5,7 @@ export interface Project {
 	tagKey: string;
 	description: string[];
 	client: string;
-	type: string;
+	type: { es: string; en: string };
 	stack: string[];
 	role?: string;
 	year?: string;
@@ -22,7 +22,7 @@ export const projects: Project[] = [
 			"Visera es un estudio creativo independiente que aporta valor real y tangible a las marcas a través de ideas frescas, diseños que conectan y campañas que impactan.",
 		],
 		client: "Visera Estudio",
-		type: "Sitio web",
+		type: { es: "Sitio web", en: "Website" },
 		stack: ["Next.js", "React", "CSS"],
 		role: "ux/ui | front-end",
 		year: "2026",
@@ -37,7 +37,7 @@ export const projects: Project[] = [
 			"No vamos a contarte cómo vivir tu vida para dejar de ser uno más. Simplemente, hazlo. No vamos a enseñarte nada que no puedas entender. El secreto está en no perder de vista lo esencial. Y, por eso, aquí no hay secretos. No vamos a descubrirte un mundo nuevo, porque siempre vamos a mostrarte las cosas como son. Y no, no vamos a darle muchas vueltas. Así, será imposible que te pierdas. Porque para ser diferente sólo tienes que expresarte. Así. Tal cual. Como quieras, como eres. Literal.",
 		],
 		client: "LITERAL",
-		type: "Sitio web (próximamente e-commerce)",
+		type: { es: "Sitio web (próximamente e-commerce)", en: "Website (e-commerce coming soon)" },
 		stack: ["Astro", "TypeScript"],
 		role: "front-end",
 		year: "2025",
@@ -52,7 +52,7 @@ export const projects: Project[] = [
 			"La práctica empieza antes de poner los pies sobre la esterilla. Empieza cuando decides venir a Espacio Akaal, cuando dejas el móvil, sueltas el ruido de fuera y te regalas un momento para ti. Aquí no hay prisa ni comparación: solo tu respiración, tu cuerpo y el tiempo que decides dedicarte. Un espacio pensado para que, al salir, te lleves algo más que una clase — te lleves calma.",
 		],
 		client: "Espacio AKAAL",
-		type: "Sitio web",
+		type: { es: "Sitio web", en: "Website" },
 		stack: ["Next.js", "React", "Figma"],
 		role: "ux/ui | diseño web | front-end",
 		year: "2025",
@@ -73,7 +73,7 @@ export const projects: Project[] = [
 			"De los sabores que tienen historia, de los gestos simples que se repiten con cariño.",
 		],
 		client: "La Mesita",
-		type: "Landing",
+		type: { es: "Landing", en: "Landing page" },
 		stack: ["React Router"],
 		role: "ux/ui | diseño web | front-end",
 		year: "2025",
@@ -88,7 +88,7 @@ export const projects: Project[] = [
 			"La luz que cambia a lo largo del día. La textura de un ladrillo que lleva décadas ahí. El tacto de la madera en una puerta que se abre cada mañana. En Mode Studio, la arquitectura parte de esos detalles. Su web los recoge en imágenes y deja espacio para recorrer cada proyecto con calma, como quien entra por primera vez en una casa y se queda un rato mirando.",
 		],
 		client: "MODE studio",
-		type: "Portfolio web",
+		type: { es: "Portfolio web", en: "Web portfolio" },
 		stack: ["React Router"],
 		role: "ux/ui | diseño web | front-end",
 		year: "2024",

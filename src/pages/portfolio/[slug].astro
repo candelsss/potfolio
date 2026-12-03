@@ -58,32 +58,32 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 			<a href="/portfolio" class="back-link" data-i18n="back-link">volver</a>
 			<dl class="spec-sheet">
 				<div class="spec-row">
-					<dt data-i18n="spec-client">CLIENTE</dt>
+					<dt data-spec-key="spec-client">CLIENTE</dt>
 					<dd>{project.client}</dd>
 				</div>
 				<div class="spec-row">
-					<dt data-i18n="spec-type">TIPO</dt>
-					<dd data-i18n={`type-${project.slug}`}>{project.type}</dd>
+					<dt data-spec-key="spec-type">TIPO</dt>
+					<dd data-type-es={project.type.es} data-type-en={project.type.en}>{project.type.es}</dd>
 				</div>
 				{project.year && (
 					<div class="spec-row">
-						<dt data-i18n="spec-year">AÑO</dt>
+						<dt data-spec-key="spec-year">AÑO</dt>
 						<dd>{project.year}</dd>
 					</div>
 				)}
 				{project.role && (
 					<div class="spec-row">
-						<dt data-i18n="spec-role">ROL</dt>
+						<dt data-spec-key="spec-role">ROL</dt>
 						<dd>{project.role}</dd>
 					</div>
 				)}
 				<div class="spec-row">
-					<dt data-i18n="spec-stack">STACK</dt>
+					<dt data-spec-key="spec-stack">STACK</dt>
 					<dd>{project.stack.join(", ")}</dd>
 				</div>
 				{project.link && (
 					<div class="spec-row">
-						<dt data-i18n="spec-link">LINK</dt>
+						<dt data-spec-key="spec-link">LINK</dt>
 						<dd>
 							<a class="spec-link-value" href={project.link} target="_blank" rel="noopener noreferrer">
 								{new URL(project.link).hostname.replace(/^www\./, "")}
@@ -338,8 +338,48 @@ function splitFlapReveal(el: HTMLElement) {
 }
 
 const LABEL_DIMMED_OPACITY = "0.6";
+const LANG_KEY = "lang";
 
-function revealRowLabel(row: HTMLElement): number {
+const SPEC_LABEL_TEXT: Record<"es" | "en", Record<string, string>> = {
+	es: {
+		"spec-client": "CLIENTE",
+		"spec-type": "TIPO",
+		"spec-year": "AÑO",
+		"spec-role": "ROL",
+		"spec-stack": "STACK",
+		"spec-link": "LINK",
+	},
+	en: {
+		"spec-client": "CLIENT",
+		"spec-type": "TYPE",
+		"spec-year": "YEAR",
+		"spec-role": "ROLE",
+		"spec-stack": "STACK",
+		"spec-link": "LINK",
+	},
+};
+
+function currentLang(): "es" | "en" {
+	return localStorage.getItem(LANG_KEY) === "en" ? "en" : "es";
+}
+
+function updateRowLabel(row: HTMLElement, lang: "es" | "en") {
+	const dt = row.querySelector<HTMLElement>("dt");
+	const key = dt?.dataset.specKey;
+	if (dt && key && SPEC_LABEL_TEXT[lang][key]) {
+		dt.textContent = SPEC_LABEL_TEXT[lang][key];
+	}
+}
+
+function updateRowValue(row: HTMLElement, lang: "es" | "en") {
+	const dd = row.querySelector<HTMLElement>("dd");
+	if (dd?.dataset.typeEs && dd?.dataset.typeEn) {
+		dd.textContent = lang === "en" ? dd.dataset.typeEn : dd.dataset.typeEs;
+	}
+}
+
+function revealRowLabel(row: HTMLElement, lang: "es" | "en"): number {
+	updateRowLabel(row, lang);
 	const dt = row.querySelector<HTMLElement>("dt");
 	if (!dt) return 0;
 	const finish = splitFlapReveal(dt);
@@ -349,7 +389,8 @@ function revealRowLabel(row: HTMLElement): number {
 	return finish;
 }
 
-function revealRowValue(row: HTMLElement): number {
+function revealRowValue(row: HTMLElement, lang: "es" | "en"): number {
+	updateRowValue(row, lang);
 	const link = row.querySelector<HTMLElement>("a.spec-link-value");
 	const dd = row.querySelector<HTMLElement>("dd");
 	if (link) {
@@ -359,22 +400,37 @@ function revealRowValue(row: HTMLElement): number {
 	return dd ? splitFlapReveal(dd) : 0;
 }
 
+function syncSpecSheetText(lang: "es" | "en") {
+	document.querySelectorAll<HTMLElement>(".spec-row").forEach((row) => {
+		updateRowLabel(row, lang);
+		updateRowValue(row, lang);
+	});
+}
+
 function revealSpecSheet() {
-	if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+	const lang = currentLang();
+	if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+		syncSpecSheetText(lang);
+		return;
+	}
 	window.setTimeout(() => {
 		document.querySelectorAll<HTMLElement>(".spec-row").forEach((row) => {
-			revealRowLabel(row);
-			revealRowValue(row);
+			revealRowLabel(row, lang);
+			revealRowValue(row, lang);
 		});
 	}, 2000);
 }
 
 function revealSpecSheetTranslation() {
-	if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+	const lang = currentLang();
+	if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+		syncSpecSheetText(lang);
+		return;
+	}
 	const rows = Array.from(document.querySelectorAll<HTMLElement>(".spec-row"));
-	const labelsDone = Math.max(0, ...rows.map(revealRowLabel));
+	const labelsDone = Math.max(0, ...rows.map((row) => revealRowLabel(row, lang)));
 	window.setTimeout(() => {
-		rows.forEach(revealRowValue);
+		rows.forEach((row) => revealRowValue(row, lang));
 	}, labelsDone + 150);
 }
 
