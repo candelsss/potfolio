@@ -46,7 +46,7 @@ const description = "Proyectos diseñados con código y con propósito.";
 		<main>
 			<h1 class="sr-only">Portfolio</h1>
 
-			<div class="deco-squares" aria-hidden="true">
+			<div class="deco-squares" aria-hidden="true" transition:name="deco-squares">
 				<span class="deco-square"></span>
 				<span class="deco-square"></span>
 				<span class="deco-square"></span>
@@ -75,7 +75,7 @@ const description = "Proyectos diseñados con código y con propósito.";
 
 	.deco-squares {
 		display: flex;
-		gap: 24px;
+		gap: 0.5rem;
 		padding: 1rem;
 		margin-top: clamp(1rem, 6vw, 3rem);
 	}
