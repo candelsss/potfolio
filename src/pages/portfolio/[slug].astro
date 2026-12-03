@@ -56,11 +56,42 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 
 		<main class="detail">
 			<a href="/portfolio" class="back-link" data-i18n="back-link">volver</a>
-			<div class="description">
-				{project.description.map((paragraph, index) => (
-					<p data-i18n={`desc-${project.slug}-${index}`}>{paragraph}</p>
-				))}
-			</div>
+			<dl class="spec-sheet">
+				<div class="spec-row">
+					<dt data-i18n="spec-client">CLIENTE</dt>
+					<dd>{project.client}</dd>
+				</div>
+				<div class="spec-row">
+					<dt data-i18n="spec-type">TIPO</dt>
+					<dd>{project.type}</dd>
+				</div>
+				{project.year && (
+					<div class="spec-row">
+						<dt data-i18n="spec-year">AÑO</dt>
+						<dd>{project.year}</dd>
+					</div>
+				)}
+				{project.role && (
+					<div class="spec-row">
+						<dt data-i18n="spec-role">ROL</dt>
+						<dd>{project.role}</dd>
+					</div>
+				)}
+				<div class="spec-row">
+					<dt data-i18n="spec-stack">STACK</dt>
+					<dd>{project.stack.join(", ")}</dd>
+				</div>
+				{project.link && (
+					<div class="spec-row">
+						<dt data-i18n="spec-link">LINK</dt>
+						<dd>
+							<a class="spec-link-value" href={project.link} target="_blank" rel="noopener noreferrer">
+								{new URL(project.link).hostname.replace(/^www\./, "")}
+							</a>
+						</dd>
+					</div>
+				)}
+			</dl>
 
 			<div class="detail-stage">
 				<h1 class="detail-title" id="detailTitle">
@@ -74,15 +105,6 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 					<span class="detail-dot"></span>
 					<span class="detail-dot"></span>
 					<span class="detail-dot"></span>
-				</div>
-				<div class="detail-footer-info">
-					{project.year && <span class="detail-year">{project.year}</span>}
-					{project.role && <span class="detail-role">{project.role}</span>}
-					{project.link && (
-						<a class="detail-link" href={project.link} target="_blank" rel="noopener noreferrer">
-							{new URL(project.link).hostname.replace(/^www\./, "")}
-						</a>
-					)}
 				</div>
 				<div class="detail-dots" aria-hidden="true">
 					<span class="detail-dot"></span>
@@ -123,33 +145,46 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 		text-decoration: underline;
 	}
 
-	.description {
+	.spec-sheet {
 		margin-top: clamp(1rem, 3vw, 1.75rem);
-		max-width: 70ch;
+		max-width: 32rem;
 		font-family: var(--text-secondary);
-		font-weight: 400;
-		font-size: clamp(1rem, 1.6vw, 1.5rem);
+		font-size: clamp(0.85rem, 1.2vw, 1rem);
 		text-transform: uppercase;
 		color: var(--txt);
 	}
 
-	.description p {
+	.spec-row {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.6rem 0;
+		border-bottom: 1px dashed var(--txt);
+	}
+
+	.spec-row:last-child {
+		border-bottom: none;
+	}
+
+	.spec-row dt {
+		opacity: 0.6;
+		letter-spacing: 0.05em;
+	}
+
+	.spec-row dd {
 		margin: 0;
-		line-height: 1.3;
+		font-weight: 700;
+		text-align: right;
 	}
 
-	.description p + p {
-		margin-top: 0.75em;
+	.spec-link-value {
+		color: var(--txt);
+		text-decoration: none;
 	}
 
-	.flap-char {
-		display: inline-block;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.description p {
-			opacity: 0;
-		}
+	.spec-link-value:hover {
+		text-decoration: underline;
 	}
 
 	.detail-stage {
@@ -223,26 +258,9 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 		background: var(--bg);
 	}
 
-	.detail-footer-info {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.3rem;
-		text-align: center;
-	}
-
-	.detail-link {
-		color: var(--txt);
-		text-decoration: none;
-	}
-
-	.detail-link:hover {
-		text-decoration: underline;
-	}
-
 	@media (max-width: 767px) {
-		.description {
-			font-size: 1rem;
+		.spec-sheet {
+			font-size: 0.85rem;
 		}
 
 		.detail-title {
@@ -254,56 +272,6 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 
 <script>
 import { navigate } from "astro:transitions/client";
-
-const SCRAMBLE_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const SCRAMBLE_DIGITS = "0123456789";
-const SCRAMBLE_STEP_MS = 55;
-const SCRAMBLE_STEPS = 7;
-const SCRAMBLE_DESIRED_STAGGER_MS = 22;
-const SCRAMBLE_STAGGER_BUDGET_MS = 1100;
-
-function randomCharLike(ch: string) {
-	if (/[0-9]/.test(ch)) return SCRAMBLE_DIGITS[Math.floor(Math.random() * SCRAMBLE_DIGITS.length)];
-	if (/[a-z]/.test(ch)) return SCRAMBLE_LETTERS[Math.floor(Math.random() * SCRAMBLE_LETTERS.length)].toLowerCase();
-	if (/[A-Z]/.test(ch)) return SCRAMBLE_LETTERS[Math.floor(Math.random() * SCRAMBLE_LETTERS.length)];
-	return ch;
-}
-
-function splitFlapReveal(el: HTMLElement) {
-	const chars = Array.from(el.textContent ?? "");
-	el.textContent = "";
-	el.style.opacity = "1";
-	const stagger = Math.min(SCRAMBLE_DESIRED_STAGGER_MS, SCRAMBLE_STAGGER_BUDGET_MS / Math.max(chars.length, 1));
-	let lastFinish = 0;
-
-	chars.forEach((finalChar, index) => {
-		const span = document.createElement("span");
-		span.className = "flap-char";
-		span.textContent = finalChar === " " ? " " : finalChar;
-		el.appendChild(span);
-
-		const isScramblable = /[a-zA-Z0-9]/.test(finalChar);
-		if (!isScramblable) return;
-
-		const startDelay = index * stagger;
-		const finishTime = startDelay + SCRAMBLE_STEPS * SCRAMBLE_STEP_MS;
-		if (finishTime > lastFinish) lastFinish = finishTime;
-
-		window.setTimeout(() => {
-			let step = 0;
-			const timer = window.setInterval(() => {
-				span.textContent = randomCharLike(finalChar);
-				step += 1;
-				if (step >= SCRAMBLE_STEPS) {
-					window.clearInterval(timer);
-					span.textContent = finalChar;
-				}
-			}, SCRAMBLE_STEP_MS);
-		}, startDelay);
-	});
-
-	return lastFinish;
-}
 
 const TITLE_REFERENCE_SIZE = 1000;
 const TITLE_MAX_FONT_SIZE_PX = 128;
@@ -369,18 +337,6 @@ document.addEventListener("astro:page-load", () => {
 	const areaEl = document.querySelector<HTMLElement>(".detail");
 	const stageEl = document.querySelector<HTMLElement>(".detail-stage");
 	const titleEl = document.getElementById("detailTitle");
-	const descriptionParagraphs = document.querySelectorAll<HTMLElement>(".description p");
-
-	if (descriptionParagraphs.length && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-		window.setTimeout(() => {
-			descriptionParagraphs.forEach((paragraph) => splitFlapReveal(paragraph));
-		}, 2000);
-	}
-
-	document.addEventListener("i18n:changed", () => {
-		if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
-		document.querySelectorAll<HTMLElement>(".description p").forEach((paragraph) => splitFlapReveal(paragraph));
-	});
 
 	if (areaEl && stageEl && titleEl) {
 		const area = areaEl;
