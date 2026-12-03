@@ -83,7 +83,7 @@ export const projects: Project[] = [
 	*/
 	{
 		slug: "mode-studio",
-		number: "05",
+		number: "04",
 		title: "MODE studio",
 		tagKey: "tag-mode",
 		description: [
