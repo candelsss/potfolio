@@ -181,6 +181,7 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 	.spec-link-value {
 		color: var(--txt);
 		text-decoration: none;
+		text-transform: lowercase;
 	}
 
 	.spec-link-value:hover {
@@ -193,7 +194,8 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 
 	@media (prefers-reduced-motion: no-preference) {
 		.spec-row dt,
-		.spec-row dd {
+		.spec-row dd,
+		.spec-row a.spec-link-value {
 			opacity: 0;
 			transition: opacity 0.4s ease;
 		}
@@ -335,23 +337,38 @@ function splitFlapReveal(el: HTMLElement) {
 	return lastFinish;
 }
 
-function specSheetTargets() {
-	const targets: HTMLElement[] = [];
-	document.querySelectorAll<HTMLElement>(".spec-row").forEach((row) => {
-		const dt = row.querySelector<HTMLElement>("dt");
-		const link = row.querySelector<HTMLElement>("a.spec-link-value");
-		const dd = row.querySelector<HTMLElement>("dd");
-		if (dt) targets.push(dt);
-		targets.push(link ?? dd!);
-	});
-	return targets.filter(Boolean);
+function revealRowLabel(row: HTMLElement): number {
+	const dt = row.querySelector<HTMLElement>("dt");
+	return dt ? splitFlapReveal(dt) : 0;
+}
+
+function revealRowValue(row: HTMLElement): number {
+	const link = row.querySelector<HTMLElement>("a.spec-link-value");
+	const dd = row.querySelector<HTMLElement>("dd");
+	if (link) {
+		if (dd) dd.style.opacity = "1";
+		return splitFlapReveal(link);
+	}
+	return dd ? splitFlapReveal(dd) : 0;
 }
 
 function revealSpecSheet() {
 	if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
 	window.setTimeout(() => {
-		specSheetTargets().forEach((el) => splitFlapReveal(el));
+		document.querySelectorAll<HTMLElement>(".spec-row").forEach((row) => {
+			revealRowLabel(row);
+			revealRowValue(row);
+		});
 	}, 2000);
+}
+
+function revealSpecSheetTranslation() {
+	if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+	const rows = Array.from(document.querySelectorAll<HTMLElement>(".spec-row"));
+	const labelsDone = Math.max(0, ...rows.map(revealRowLabel));
+	window.setTimeout(() => {
+		rows.forEach(revealRowValue);
+	}, labelsDone + 150);
 }
 
 const TITLE_REFERENCE_SIZE = 1000;
@@ -417,10 +434,7 @@ document.addEventListener("astro:page-load", () => {
 		resizeTimer = setTimeout(fitDetailTitle, 150);
 	});
 
-	document.addEventListener("i18n:changed", () => {
-		if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
-		document.querySelectorAll<HTMLElement>(".spec-row dt").forEach((dt) => splitFlapReveal(dt));
-	});
+	document.addEventListener("i18n:changed", revealSpecSheetTranslation);
 
 	const areaEl = document.querySelector<HTMLElement>(".detail");
 	const stageEl = document.querySelector<HTMLElement>(".detail-stage");
