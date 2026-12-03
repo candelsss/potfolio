@@ -23,7 +23,7 @@ export const projects: Project[] = [
 		],
 		client: "Visera Estudio",
 		type: "Sitio web",
-		stack: ["Next.js", "React", "JSX", "CSS"],
+		stack: ["Next.js", "React", "CSS"],
 		role: "ux/ui | front-end",
 		year: "2026",
 		link: "https://viseraestudio.es/",

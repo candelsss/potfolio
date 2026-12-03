@@ -187,6 +187,17 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 		text-decoration: underline;
 	}
 
+	.flap-char {
+		display: inline-block;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.spec-row dt,
+		.spec-row dd {
+			opacity: 0;
+		}
+	}
+
 	.detail-stage {
 		flex: 1;
 		position: relative;
@@ -273,6 +284,75 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 <script>
 import { navigate } from "astro:transitions/client";
 
+const SCRAMBLE_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const SCRAMBLE_DIGITS = "0123456789";
+const SCRAMBLE_STEP_MS = 55;
+const SCRAMBLE_STEPS = 7;
+const SCRAMBLE_DESIRED_STAGGER_MS = 22;
+const SCRAMBLE_STAGGER_BUDGET_MS = 1100;
+
+function randomCharLike(ch: string) {
+	if (/[0-9]/.test(ch)) return SCRAMBLE_DIGITS[Math.floor(Math.random() * SCRAMBLE_DIGITS.length)];
+	if (/[a-z]/.test(ch)) return SCRAMBLE_LETTERS[Math.floor(Math.random() * SCRAMBLE_LETTERS.length)].toLowerCase();
+	if (/[A-Z]/.test(ch)) return SCRAMBLE_LETTERS[Math.floor(Math.random() * SCRAMBLE_LETTERS.length)];
+	return ch;
+}
+
+function splitFlapReveal(el: HTMLElement) {
+	const chars = Array.from(el.textContent ?? "");
+	el.textContent = "";
+	el.style.opacity = "1";
+	const stagger = Math.min(SCRAMBLE_DESIRED_STAGGER_MS, SCRAMBLE_STAGGER_BUDGET_MS / Math.max(chars.length, 1));
+	let lastFinish = 0;
+
+	chars.forEach((finalChar, index) => {
+		const span = document.createElement("span");
+		span.className = "flap-char";
+		span.textContent = finalChar === " " ? " " : finalChar;
+		el.appendChild(span);
+
+		const isScramblable = /[a-zA-Z0-9]/.test(finalChar);
+		if (!isScramblable) return;
+
+		const startDelay = index * stagger;
+		const finishTime = startDelay + SCRAMBLE_STEPS * SCRAMBLE_STEP_MS;
+		if (finishTime > lastFinish) lastFinish = finishTime;
+
+		window.setTimeout(() => {
+			let step = 0;
+			const timer = window.setInterval(() => {
+				span.textContent = randomCharLike(finalChar);
+				step += 1;
+				if (step >= SCRAMBLE_STEPS) {
+					window.clearInterval(timer);
+					span.textContent = finalChar;
+				}
+			}, SCRAMBLE_STEP_MS);
+		}, startDelay);
+	});
+
+	return lastFinish;
+}
+
+function specSheetTargets() {
+	const targets: HTMLElement[] = [];
+	document.querySelectorAll<HTMLElement>(".spec-row").forEach((row) => {
+		const dt = row.querySelector<HTMLElement>("dt");
+		const link = row.querySelector<HTMLElement>("a.spec-link-value");
+		const dd = row.querySelector<HTMLElement>("dd");
+		if (dt) targets.push(dt);
+		targets.push(link ?? dd!);
+	});
+	return targets.filter(Boolean);
+}
+
+function revealSpecSheet() {
+	if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+	window.setTimeout(() => {
+		specSheetTargets().forEach((el) => splitFlapReveal(el));
+	}, 2000);
+}
+
 const TITLE_REFERENCE_SIZE = 1000;
 const TITLE_MAX_FONT_SIZE_PX = 128;
 const TITLE_SIDE_PADDING_PX = 48;
@@ -322,6 +402,8 @@ if (document.fonts?.addEventListener) {
 }
 
 document.addEventListener("astro:page-load", () => {
+	revealSpecSheet();
+
 	if (document.fonts?.ready) {
 		document.fonts.ready.then(fitDetailTitle);
 	} else {
@@ -332,6 +414,11 @@ document.addEventListener("astro:page-load", () => {
 	window.addEventListener("resize", () => {
 		clearTimeout(resizeTimer);
 		resizeTimer = setTimeout(fitDetailTitle, 150);
+	});
+
+	document.addEventListener("i18n:changed", () => {
+		if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+		document.querySelectorAll<HTMLElement>(".spec-row dt").forEach((dt) => splitFlapReveal(dt));
 	});
 
 	const areaEl = document.querySelector<HTMLElement>(".detail");
