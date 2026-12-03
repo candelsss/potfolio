@@ -63,7 +63,7 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 				</div>
 				<div class="spec-row">
 					<dt data-i18n="spec-type">TIPO</dt>
-					<dd>{project.type}</dd>
+					<dd data-i18n={`type-${project.slug}`}>{project.type}</dd>
 				</div>
 				{project.year && (
 					<div class="spec-row">
@@ -337,9 +337,16 @@ function splitFlapReveal(el: HTMLElement) {
 	return lastFinish;
 }
 
+const LABEL_DIMMED_OPACITY = "0.6";
+
 function revealRowLabel(row: HTMLElement): number {
 	const dt = row.querySelector<HTMLElement>("dt");
-	return dt ? splitFlapReveal(dt) : 0;
+	if (!dt) return 0;
+	const finish = splitFlapReveal(dt);
+	window.setTimeout(() => {
+		dt.style.opacity = LABEL_DIMMED_OPACITY;
+	}, finish);
+	return finish;
 }
 
 function revealRowValue(row: HTMLElement): number {
