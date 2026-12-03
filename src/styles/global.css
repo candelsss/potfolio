@@ -94,6 +94,16 @@ body {
 	animation: none;
 }
 
+::view-transition-image-pair(deco-squares) {
+	isolation: auto;
+}
+
+::view-transition-old(deco-squares),
+::view-transition-new(deco-squares) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	::view-transition-group(*) {
 		animation-duration: 500ms;
