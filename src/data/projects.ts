@@ -58,6 +58,7 @@ export const projects: Project[] = [
 		year: "2025",
 		link: "https://espacioakaal.com/",
 	},
+	/* La Mesita rehizo su web por completo — comentado hasta decidir si se actualiza o se quita.
 	{
 		slug: "la-mesita",
 		number: "04",
@@ -79,6 +80,7 @@ export const projects: Project[] = [
 		year: "2025",
 		link: "https://lamesita.es/",
 	},
+	*/
 	{
 		slug: "mode-studio",
 		number: "05",
