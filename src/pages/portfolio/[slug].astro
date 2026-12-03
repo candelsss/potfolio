@@ -19,6 +19,7 @@ const metaDescription =
 const pageTitle = `${project.number} — ${project.title}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
+const linkHostname = project.link ? new URL(project.link).hostname.replace(/^www\./, "") : "";
 ---
 
 <html lang="es">
@@ -59,7 +60,7 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 			<dl class="spec-sheet">
 				<div class="spec-row">
 					<dt data-spec-key="spec-client">CLIENTE</dt>
-					<dd>{project.client}</dd>
+					<dd data-final-text={project.client}>{project.client}</dd>
 				</div>
 				<div class="spec-row">
 					<dt data-spec-key="spec-type">TIPO</dt>
@@ -68,25 +69,25 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 				{project.year && (
 					<div class="spec-row">
 						<dt data-spec-key="spec-year">AÑO</dt>
-						<dd>{project.year}</dd>
+						<dd data-final-text={project.year}>{project.year}</dd>
 					</div>
 				)}
 				{project.role && (
 					<div class="spec-row">
 						<dt data-spec-key="spec-role">ROL</dt>
-						<dd>{project.role}</dd>
+						<dd data-final-text={project.role}>{project.role}</dd>
 					</div>
 				)}
 				<div class="spec-row">
 					<dt data-spec-key="spec-stack">STACK</dt>
-					<dd>{project.stack.join(", ")}</dd>
+					<dd data-final-text={project.stack.join(", ")}>{project.stack.join(", ")}</dd>
 				</div>
 				{project.link && (
 					<div class="spec-row">
 						<dt data-spec-key="spec-link">LINK</dt>
 						<dd>
-							<a class="spec-link-value" href={project.link} target="_blank" rel="noopener noreferrer">
-								{new URL(project.link).hostname.replace(/^www\./, "")}
+							<a class="spec-link-value" data-final-text={linkHostname} href={project.link} target="_blank" rel="noopener noreferrer">
+								{linkHostname}
 							</a>
 						</dd>
 					</div>
@@ -306,8 +307,8 @@ function randomCharLike(ch: string) {
 	return ch;
 }
 
-function splitFlapReveal(el: HTMLElement) {
-	const chars = Array.from(el.textContent ?? "");
+function splitFlapReveal(el: HTMLElement, targetText?: string) {
+	const chars = Array.from(targetText ?? el.textContent ?? "");
 	el.textContent = "";
 	el.style.opacity = "1";
 	const stagger = Math.min(SCRAMBLE_DESIRED_STAGGER_MS, SCRAMBLE_STAGGER_BUDGET_MS / Math.max(chars.length, 1));
@@ -387,7 +388,7 @@ function revealRowLabel(row: HTMLElement, lang: "es" | "en"): number {
 	updateRowLabel(row, lang);
 	const dt = row.querySelector<HTMLElement>("dt");
 	if (!dt) return 0;
-	const finish = splitFlapReveal(dt);
+	const finish = splitFlapReveal(dt, dt.textContent ?? "");
 	window.setTimeout(() => {
 		dt.style.opacity = LABEL_DIMMED_OPACITY;
 	}, finish);
@@ -400,9 +401,11 @@ function revealRowValue(row: HTMLElement, lang: "es" | "en"): number {
 	const dd = row.querySelector<HTMLElement>("dd");
 	if (link) {
 		if (dd) dd.style.opacity = "1";
-		return splitFlapReveal(link);
+		return splitFlapReveal(link, link.dataset.finalText ?? link.textContent ?? "");
 	}
-	return dd ? splitFlapReveal(dd) : 0;
+	if (!dd) return 0;
+	const targetText = dd.dataset.typeEs && dd.dataset.typeEn ? dd.textContent ?? "" : dd.dataset.finalText ?? dd.textContent ?? "";
+	return splitFlapReveal(dd, targetText);
 }
 
 function syncSpecSheetText(lang: "es" | "en") {
