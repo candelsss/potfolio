@@ -155,6 +155,12 @@ const ogImageURL = new URL("/img/candels-portada.png", Astro.site);
 		color: var(--txt);
 	}
 
+	@media (min-width: 768px) {
+		.spec-sheet {
+			max-width: 40rem;
+		}
+	}
+
 	.spec-row {
 		display: flex;
 		align-items: baseline;
