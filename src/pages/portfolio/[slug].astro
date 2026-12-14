@@ -122,6 +122,11 @@ const linkHostname = project.link ? new URL(project.link).hostname.replace(/^www
 		min-height: 100dvh;
 	}
 
+	/* TEMP: alinea el header con el margen lateral del contenido mientras grabamos, revertir después */
+	:global(.site-header) {
+		padding-inline: 1.75rem !important;
+	}
+
 	.detail {
 		--sheet-max-width: 36rem;
 		display: flex;
