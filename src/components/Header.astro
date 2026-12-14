@@ -280,8 +280,9 @@
 	}
 
 	function updateClock() {
+		const currentLang: "es" | "en" = localStorage.getItem(LANG_KEY) === "en" ? "en" : "es";
 		const now = new Date();
-		const day = dayLabels[lang][now.getDay()];
+		const day = dayLabels[currentLang][now.getDay()];
 		const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 		if (clockDayEl) clockDayEl.textContent = day;
 		if (clockTimeEl) clockTimeEl.textContent = time;
