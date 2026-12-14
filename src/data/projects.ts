@@ -14,6 +14,19 @@ export interface Project {
 
 export const projects: Project[] = [
 	{
+		slug: "candels",
+		number: "00",
+		title: "Candels.",
+		tagKey: "tag-candels",
+		description: ["Portfolio personal de Candela, diseñadora UX/UI y desarrolladora front-end."],
+		client: "CANDE",
+		type: { es: "Portfolio web", en: "Web portfolio" },
+		stack: ["Astro", "TypeScript", "CSS"],
+		role: "ux/ui | front-end",
+		year: "2026",
+		link: "https://candels.es/",
+	},
+	{
 		slug: "visera",
 		number: "01",
 		title: "Visera.",
