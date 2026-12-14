@@ -118,17 +118,15 @@ const linkHostname = project.link ? new URL(project.link).hostname.replace(/^www
 	body {
 		display: flex;
 		flex-direction: column;
+		justify-content: center; /* TEMP: centra header+contenido como grupo para el recorte 4:5, revertir después */
 		min-height: 100dvh;
-		padding-top: 21dvh; /* TEMP: banda central ~4:5 para recorte de feed de Instagram, revertir después */
 	}
 
 	.detail {
 		--sheet-max-width: 36rem;
 		display: flex;
 		flex-direction: column;
-		flex: 1;
-		padding: 1rem;
-		padding-bottom: 6.5rem;
+		padding: 1.75rem; /* TEMP: más margen lateral mientras grabamos, era 1rem (sin reserva de footer, está oculto) */
 	}
 
 	.back-link {
