@@ -59,7 +59,11 @@ const linkHostname = project.link ? new URL(project.link).hostname.replace(/^www
 			<a href="/portfolio" class="back-link" data-i18n="back-link">volver</a>
 			<dl class="spec-sheet">
 				<div class="spec-row">
-					<dt data-spec-key="spec-client">CLIENTE</dt>
+					<dt
+						data-spec-key="spec-client"
+						data-label-es={project.clientLabel?.es}
+						data-label-en={project.clientLabel?.en}
+					>{project.clientLabel?.es ?? "CLIENTE"}</dt>
 					<dd data-final-text={project.client}>{project.client}</dd>
 				</div>
 				<div class="spec-row">
@@ -377,8 +381,14 @@ function currentLang(): "es" | "en" {
 
 function updateRowLabel(row: HTMLElement, lang: "es" | "en") {
 	const dt = row.querySelector<HTMLElement>("dt");
-	const key = dt?.dataset.specKey;
-	if (dt && key && SPEC_LABEL_TEXT[lang][key]) {
+	if (!dt) return;
+	const labelOverride = lang === "en" ? dt.dataset.labelEn : dt.dataset.labelEs;
+	if (labelOverride) {
+		dt.textContent = labelOverride;
+		return;
+	}
+	const key = dt.dataset.specKey;
+	if (key && SPEC_LABEL_TEXT[lang][key]) {
 		dt.textContent = SPEC_LABEL_TEXT[lang][key];
 	}
 }

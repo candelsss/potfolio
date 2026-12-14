@@ -5,6 +5,7 @@ export interface Project {
 	tagKey: string;
 	description: string[];
 	client: string;
+	clientLabel?: { es: string; en: string };
 	type: { es: string; en: string };
 	stack: string[];
 	role?: string;
@@ -20,6 +21,7 @@ export const projects: Project[] = [
 		tagKey: "tag-candels",
 		description: ["Portfolio personal de Candela, diseñadora UX/UI y desarrolladora front-end."],
 		client: "CANDE",
+		clientLabel: { es: "NOMBRE", en: "NAME" },
 		type: { es: "Portfolio web", en: "Web portfolio" },
 		stack: ["Astro", "TypeScript", "CSS"],
 		role: "ux/ui | front-end",
