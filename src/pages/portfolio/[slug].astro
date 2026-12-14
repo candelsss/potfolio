@@ -117,6 +117,7 @@ const linkHostname = project.link ? new URL(project.link).hostname.replace(/^www
 		display: flex;
 		flex-direction: column;
 		min-height: 100dvh;
+		padding-top: 21dvh; /* TEMP: banda central ~4:5 para recorte de feed de Instagram, revertir después */
 	}
 
 	.detail {
@@ -264,14 +265,13 @@ const linkHostname = project.link ? new URL(project.link).hostname.replace(/^www
 	.detail-footer {
 		position: fixed;
 		left: 0;
-		bottom: 0;
+		bottom: 21dvh; /* TEMP: banda central ~4:5 para recorte de feed de Instagram, revertir a bottom: 0 después */
 		width: 100%;
 		display: flex;
 		justify-content: center;
 		align-items: center;
 		gap: 0.5rem;
 		padding: 1rem 1.5rem;
-		padding-bottom: 2.5rem; /* TEMP: margen de seguridad para grabación de Instagram, revertir después */
 		font-family: var(--text-secondary);
 		font-weight: 400;
 		font-size: 1rem;
