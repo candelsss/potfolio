@@ -59,11 +59,7 @@ const linkHostname = project.link ? new URL(project.link).hostname.replace(/^www
 			<a href="/portfolio" class="back-link" data-i18n="back-link">volver</a>
 			<dl class="spec-sheet">
 				<div class="spec-row">
-					<dt
-						data-spec-key="spec-client"
-						data-label-es={project.clientLabel?.es}
-						data-label-en={project.clientLabel?.en}
-					>{project.clientLabel?.es ?? "CLIENTE"}</dt>
+					<dt data-spec-key="spec-client">CLIENTE</dt>
 					<dd data-final-text={project.client}>{project.client}</dd>
 				</div>
 				<div class="spec-row">
@@ -105,7 +101,6 @@ const linkHostname = project.link ? new URL(project.link).hostname.replace(/^www
 				</h1>
 			</div>
 
-			{/* TEMP: puntos ocultos mientras ajustamos el layout para Instagram, reactivar luego
 			<footer class="detail-footer">
 				<div class="detail-dots" aria-hidden="true">
 					<span class="detail-dot"></span>
@@ -113,7 +108,6 @@ const linkHostname = project.link ? new URL(project.link).hostname.replace(/^www
 					<span class="detail-dot"></span>
 				</div>
 			</footer>
-			*/}
 		</main>
 	</body>
 </html>
@@ -122,20 +116,16 @@ const linkHostname = project.link ? new URL(project.link).hostname.replace(/^www
 	body {
 		display: flex;
 		flex-direction: column;
-		justify-content: center; /* TEMP: centra header+contenido como grupo para el recorte 4:5, revertir después */
 		min-height: 100dvh;
-	}
-
-	/* TEMP: alinea el header con el margen lateral del contenido mientras grabamos, revertir después */
-	:global(.site-header) {
-		padding-inline: 1.75rem !important;
 	}
 
 	.detail {
 		--sheet-max-width: 36rem;
 		display: flex;
 		flex-direction: column;
-		padding: 1.75rem; /* TEMP: más margen lateral mientras grabamos, era 1rem (sin reserva de footer, está oculto) */
+		flex: 1;
+		padding: 1rem;
+		padding-bottom: 6.5rem;
 	}
 
 	.back-link {
@@ -274,7 +264,7 @@ const linkHostname = project.link ? new URL(project.link).hostname.replace(/^www
 	.detail-footer {
 		position: fixed;
 		left: 0;
-		bottom: 21dvh; /* TEMP: banda central ~4:5 para recorte de feed de Instagram, revertir a bottom: 0 después */
+		bottom: 0;
 		width: 100%;
 		display: flex;
 		justify-content: center;
@@ -381,14 +371,8 @@ function currentLang(): "es" | "en" {
 
 function updateRowLabel(row: HTMLElement, lang: "es" | "en") {
 	const dt = row.querySelector<HTMLElement>("dt");
-	if (!dt) return;
-	const labelOverride = lang === "en" ? dt.dataset.labelEn : dt.dataset.labelEs;
-	if (labelOverride) {
-		dt.textContent = labelOverride;
-		return;
-	}
-	const key = dt.dataset.specKey;
-	if (key && SPEC_LABEL_TEXT[lang][key]) {
+	const key = dt?.dataset.specKey;
+	if (dt && key && SPEC_LABEL_TEXT[lang][key]) {
 		dt.textContent = SPEC_LABEL_TEXT[lang][key];
 	}
 }
